@@ -1,0 +1,172 @@
+{
+  "timestamp": "2025-08-16T10:48:16.183Z",
+  "overallScores": {
+    "performance": 100,
+    "security": 95
+  },
+  "performance": {
+    "bundleSize": {
+      "checks": [
+        {
+          "item": "next.config.js",
+          "status": "✅ Configuré",
+          "score": 100
+        },
+        {
+          "item": "Compression gzip/brotli",
+          "status": "✅ Next.js par défaut",
+          "score": 100
+        },
+        {
+          "item": "Code splitting automatique",
+          "status": "✅ Next.js par défaut",
+          "score": 100
+        }
+      ],
+      "averageScore": 100
+    },
+    "lazyLoading": {
+      "checks": [
+        {
+          "item": "Dynamic imports",
+          "status": "✅ Utilisé",
+          "count": 5,
+          "score": 100
+        },
+        {
+          "item": "next/image usage",
+          "status": "✅ Utilisé",
+          "count": 15,
+          "score": 100
+        }
+      ],
+      "averageScore": 100
+    },
+    "caching": {
+      "checks": [
+        {
+          "item": "Cache localStorage",
+          "status": "✅ Implémenté",
+          "count": 3,
+          "score": 100
+        },
+        {
+          "item": "Headers de cache HTTP",
+          "status": "✅ Configurés",
+          "count": 2,
+          "score": 100
+        },
+        {
+          "item": "Cache base de données",
+          "status": "✅ Implémenté",
+          "count": 8,
+          "score": 100
+        }
+      ],
+      "averageScore": 100
+    },
+    "imageOptimization": {
+      "checks": [
+        {
+          "item": "next/image pour optimisation",
+          "status": "✅ Bien utilisé",
+          "count": 15,
+          "score": 100
+        }
+      ],
+      "averageScore": 100
+    },
+    "apiOptimization": {
+      "checks": [
+        {
+          "item": "Gestion erreurs API",
+          "status": "✅ Robuste",
+          "count": 70,
+          "score": 100
+        },
+        {
+          "item": "Pagination API",
+          "status": "✅ Implémentée",
+          "count": 6,
+          "score": 100
+        }
+      ],
+      "averageScore": 100
+    }
+  },
+  "security": {
+    "envVariables": {
+      "checks": [
+        {
+          "item": ".env.example",
+          "status": "✅ Présent",
+          "score": 100
+        },
+        {
+          "item": "Secrets hardcodés",
+          "status": "✅ Aucun trouvé",
+          "count": 0,
+          "score": 100
+        }
+      ],
+      "averageScore": 100
+    },
+    "authImplementation": {
+      "checks": [
+        {
+          "item": "NextAuth.js",
+          "status": "✅ Utilisé",
+          "count": 12,
+          "score": 100
+        },
+        {
+          "item": "Protection routes",
+          "status": "✅ Bien protégées",
+          "count": 14,
+          "score": 100
+        }
+      ],
+      "averageScore": 100
+    },
+    "apiSecurity": {
+      "checks": [
+        {
+          "item": "Validation entrées",
+          "status": "✅ Implémentée",
+          "count": 2,
+          "score": 100
+        },
+        {
+          "item": "Rate limiting",
+          "status": "⚠️ Non configuré",
+          "count": 0,
+          "score": 50
+        }
+      ],
+      "averageScore": 75
+    },
+    "inputValidation": {
+      "checks": [
+        {
+          "item": "Validation formulaires",
+          "status": "✅ Bien validés",
+          "inputs": 10,
+          "validations": 11,
+          "score": 100
+        }
+      ],
+      "averageScore": 100
+    },
+    "csrfProtection": {
+      "checks": [
+        {
+          "item": "Protection CSRF",
+          "status": "✅ NextAuth (automatique)",
+          "score": 100
+        }
+      ],
+      "averageScore": 100
+    }
+  },
+  "recommendations": []
+}

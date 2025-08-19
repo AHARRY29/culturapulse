@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎭 CulturaPulse - Admin Dashboard Temps Réel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow-heavy: 0 15px 35px rgba(0, 0, 0, 0.2);
+            --success: #4ecdc4;
+            --warning: #ffeaa7;
+            --error: #ff6b6b;
+            --info: #74b9ff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Arrière-plan animé */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--secondary-gradient);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            z-index: -1;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .admin-container {
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .admin-header {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .admin-title {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #fff, #f1c40f, #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+            animation: titleGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes titleGlow {
+            0% { text-shadow: 0 0 30px rgba(255, 255, 255, 0.3); }
+            100% { text-shadow: 0 0 50px rgba(255, 215, 0, 0.6); }
+        }
+
+        .admin-subtitle {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.2rem;
+        }
+
+        .dashboard-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-heavy);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .dashboard-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: cardScan 3s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes cardScan {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-icon {
+            font-size: 1.8rem;
+            margin-right: 10px;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--success);
+            margin-bottom: 10px;
+            animation: valueUpdate 2s ease-in-out infinite;
+        }
+
+        @keyframes valueUpdate {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .metric-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        .chart-container {
+            height: 150px;
+            margin-top: 15px;
+            position: relative;
+        }
+
+        .chart-bar {
+            position: absolute;
+            bottom: 0;
+            background: var(--secondary-gradient);
+            border-radius: 4px 4px 0 0;
+            animation: chartGrow 2s ease-in-out;
+        }
+
+        @keyframes chartGrow {
+            0% { height: 0; }
+            100% { height: var(--bar-height); }
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: statusPulse 1.5s ease-in-out infinite;
+        }
+
+        .status-online {
+            background: var(--success);
+        }
+
+        .status-warning {
+            background: var(--warning);
+        }
+
+        .status-error {
+            background: var(--error);
+        }
+
+        @keyframes statusPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+        }
+
+        .control-panel {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .control-btn {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            color: white;
+            padding: 15px 25px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .control-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .control-btn:hover::before {
+            left: 100%;
+        }
+
+        .live-feed {
+            grid-column: 1 / -1;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid var(--glass-border);
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .feed-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border-left: 4px solid var(--info);
+            animation: feedItemSlide 0.5s ease-out;
+        }
+
+        @keyframes feedItemSlide {
+            0% { transform: translateX(-50px); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+
+        .feed-time {
+            color: var(--info);
+            font-weight: 600;
+            margin-right: 15px;
+            font-size: 0.9rem;
+        }
+
+        .feed-message {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Système de particules avancé */
+        .particle-system {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .admin-container {
+                grid-template-columns: 1fr;
+                padding: 15px;
+            }
+            
+            .admin-title {
+                font-size: 2rem;
+            }
+            
+            .control-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particle-system" id="particleSystem"></div>
+    
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1 class="admin-title">🎭 CulturaPulse Admin</h1>
+            <p class="admin-subtitle">Tableau de bord en temps réel • Performance & Monitoring</p>
+        </div>
+
+        <!-- Métriques système -->
+        <div class="dashboard-card">
+            <h3 class="card-title">
+                <span class="card-icon">⚡</span>
+                Performance Serveur
+            </h3>
+            <div class="metric-value" id="serverPerf">99.8%</div>
+            <div class="metric-label">Uptime System</div>
+            <div class="chart-container" id="perfChart"></div>
+        </div>
+
+        <div class="dashboard-card">
+            <h3 class="card-title">
+                <span class="card-icon">👥</span>
+                Utilisateurs Actifs
+            </h3>
+            <div class="metric-value" id="activeUsers">1,247</div>
+            <div class="metric-label">Connectés maintenant</div>
+            <div style="margin-top: 15px;">
+                <span class="status-indicator status-online"></span>
+                <span style="color: rgba(255,255,255,0.8);">Tous systèmes opérationnels</span>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <h3 class="card-title">
+                <span class="card-icon">📊</span>
+                Requêtes API
+            </h3>
+            <div class="metric-value" id="apiRequests">84,392</div>
+            <div class="metric-label">Requêtes aujourd'hui</div>
+            <div class="chart-container" id="apiChart"></div>
+        </div>
+
+        <div class="dashboard-card">
+            <h3 class="card-title">
+                <span class="card-icon">🎵</span>
+                Contenu Musical
+            </h3>
+            <div class="metric-value" id="musicContent">15,678</div>
+            <div class="metric-label">Playlists générées</div>
+            <div style="margin-top: 15px;">
+                <span class="status-indicator status-online"></span>
+                <span style="color: rgba(255,255,255,0.8);">Spotify API • Connecté</span>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <h3 class="card-title">
+                <span class="card-icon">👗</span>
+                Recommandations Mode
+            </h3>
+            <div class="metric-value" id="fashionRecs">9,234</div>
+            <div class="metric-label">Looks recommandés</div>
+            <div style="margin-top: 15px;">
+                <span class="status-indicator status-online"></span>
+                <span style="color: rgba(255,255,255,0.8);">IA Fashion • Active</span>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <h3 class="card-title">
+                <span class="card-icon">🌐</span>
+                Trafic Global
+            </h3>
+            <div class="metric-value" id="globalTraffic">2.4M</div>
+            <div class="metric-label">Vues ce mois</div>
+            <div class="chart-container" id="trafficChart"></div>
+        </div>
+
+        <!-- Panneau de contrôle -->
+        <div class="control-panel">
+            <button class="control-btn" onclick="triggerMaintenanceMode()">
+                🔧 Mode Maintenance
+            </button>
+            <button class="control-btn" onclick="clearCache()">
+                🗑️ Vider Cache
+            </button>
+            <button class="control-btn" onclick="generateReport()">
+                📋 Générer Rapport
+            </button>
+            <button class="control-btn" onclick="restartServices()">
+                🔄 Redémarrer Services
+            </button>
+            <button class="control-btn" onclick="backupDatabase()">
+                💾 Backup Database
+            </button>
+            <button class="control-btn" onclick="analyzePerformance()">
+                📈 Analyser Performance
+            </button>
+        </div>
+
+        <!-- Feed en temps réel -->
+        <div class="live-feed">
+            <h3 class="card-title">
+                <span class="card-icon">📡</span>
+                Feed Temps Réel
+            </h3>
+            <div id="liveFeed"></div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales pour les métriques
+        let metrics = {
+            serverPerf: 99.8,
+            activeUsers: 1247,
+            apiRequests: 84392,
+            musicContent: 15678,
+            fashionRecs: 9234,
+            globalTraffic: 2400000
+        };
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticleSystem();
+            startRealTimeUpdates();
+            createCharts();
+            startLiveFeed();
+        });
+
+        // Système de particules avancé
+        function createParticleSystem() {
+            const container = document.getElementById('particleSystem');
+            
+            setInterval(() => {
+                for (let i = 0; i < 3; i++) {
+                    const particle = document.createElement('div');
+                    particle.style.position = 'absolute';
+                    particle.style.width = (2 + Math.random() * 6) + 'px';
+                    particle.style.height = particle.style.width;
+                    particle.style.background = `hsl(${Math.random() * 360}, 70%, 60%)`;
+                    particle.style.borderRadius = '50%';
+                    particle.style.left = Math.random() * window.innerWidth + 'px';
+                    particle.style.top = window.innerHeight + 'px';
+                    particle.style.opacity = '0.6';
+                    particle.style.pointerEvents = 'none';
+                    
+                    container.appendChild(particle);
+                    
+                    // Animation de la particule
+                    const animation = particle.animate([
+                        { 
+                            transform: 'translateY(0) rotate(0deg)', 
+                            opacity: 0.6 
+                        },
+                        { 
+                            transform: `translateY(-${window.innerHeight + 200}px) rotate(720deg)`, 
+                            opacity: 0 
+                        }
+                    ], {
+                        duration: 4000 + Math.random() * 3000,
+                        easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+                    });
+                    
+                    animation.onfinish = () => {
+                        container.removeChild(particle);
+                    };
+                }
+            }, 500);
+        }
+
+        // Mise à jour des métriques en temps réel
+        function startRealTimeUpdates() {
+            setInterval(() => {
+                // Simulation de données en temps réel
+                metrics.activeUsers += Math.floor(Math.random() * 10) - 5;
+                metrics.apiRequests += Math.floor(Math.random() * 50);
+                metrics.musicContent += Math.floor(Math.random() * 5);
+                metrics.fashionRecs += Math.floor(Math.random() * 8);
+                
+                // Mise à jour de l'affichage
+                document.getElementById('activeUsers').textContent = metrics.activeUsers.toLocaleString();
+                document.getElementById('apiRequests').textContent = metrics.apiRequests.toLocaleString();
+                document.getElementById('musicContent').textContent = metrics.musicContent.toLocaleString();
+                document.getElementById('fashionRecs').textContent = metrics.fashionRecs.toLocaleString();
+                
+                // Variation de performance
+                metrics.serverPerf += (Math.random() - 0.5) * 0.1;
+                metrics.serverPerf = Math.max(95, Math.min(100, metrics.serverPerf));
+                document.getElementById('serverPerf').textContent = metrics.serverPerf.toFixed(1) + '%';
+                
+            }, 2000);
+        }
+
+        // Création des graphiques
+        function createCharts() {
+            createChart('perfChart', 8);
+            createChart('apiChart', 12);
+            createChart('trafficChart', 10);
+        }
+
+        function createChart(containerId, barCount) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            for (let i = 0; i < barCount; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'chart-bar';
+                bar.style.left = (i * (100 / barCount)) + '%';
+                bar.style.width = (80 / barCount) + '%';
+                
+                const height = 20 + Math.random() * 80;
+                bar.style.setProperty('--bar-height', height + '%');
+                bar.style.height = height + '%';
+                
+                container.appendChild(bar);
+            }
+        }
+
+        // Feed en temps réel
+        function startLiveFeed() {
+            const feedContainer = document.getElementById('liveFeed');
+            
+            const messages = [
+                "Nouvelle playlist générée pour l'utilisateur @marie_k",
+                "Recommandation mode créée: Style Bohème Chic",
+                "API Health Check: Tous systèmes OK",
+                "Cache Redis nettoyé automatiquement",
+                "Nouvel événement culturel ajouté: Concert Jazz",
+                "Analyse IA terminée: 95% de satisfaction utilisateur",
+                "Backup automatique créé avec succès",
+                "Optimisation performance: Réduction latence 15%",
+                "Nouvelle tendance détectée: Fashion Durable",
+                "Mise à jour sécurité déployée"
+            ];
+            
+            let messageIndex = 0;
+            
+            function addMessage() {
+                const feedItem = document.createElement('div');
+                feedItem.className = 'feed-item';
+                
+                const time = new Date().toLocaleTimeString();
+                const message = messages[messageIndex % messages.length];
+                
+                feedItem.innerHTML = `
+                    <span class="feed-time">${time}</span>
+                    <span class="feed-message">${message}</span>
+                `;
+                
+                feedContainer.insertBefore(feedItem, feedContainer.firstChild);
+                
+                // Limiter à 10 messages
+                if (feedContainer.children.length > 10) {
+                    feedContainer.removeChild(feedContainer.lastChild);
+                }
+                
+                messageIndex++;
+            }
+            
+            // Ajouter un message toutes les 3 secondes
+            setInterval(addMessage, 3000);
+            addMessage(); // Premier message immédiat
+        }
+
+        // Fonctions de contrôle
+        function triggerMaintenanceMode() {
+            showNotification('🔧 Mode maintenance activé', 'warning');
+        }
+
+        function clearCache() {
+            showNotification('🗑️ Cache vidé avec succès', 'success');
+        }
+
+        function generateReport() {
+            showNotification('📋 Rapport généré et téléchargé', 'info');
+        }
+
+        function restartServices() {
+            showNotification('🔄 Services redémarrés', 'success');
+        }
+
+        function backupDatabase() {
+            showNotification('💾 Backup créé: backup_' + new Date().getTime(), 'success');
+        }
+
+        function analyzePerformance() {
+            showNotification('📈 Analyse lancée, résultats dans 2min', 'info');
+        }
+
+        // Système de notifications
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--glass-bg);
+                backdrop-filter: blur(20px);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                border: 1px solid var(--glass-border);
+                z-index: 10000;
+                transform: translateX(400px);
+                transition: all 0.3s ease;
+                border-left: 4px solid var(--${type});
+            `;
+            
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(400px)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

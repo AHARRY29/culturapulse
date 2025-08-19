@@ -1,0 +1,317 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "🚀 CulturaPulse Production Dashboard",
+    "tags": ["culturapulse", "production", "monitoring"],
+    "style": "dark",
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "📊 Application Overview",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "up{job=\"culturapulse-app\"}",
+            "legendFormat": "App Status"
+          },
+          {
+            "expr": "rate(http_requests_total[5m])",
+            "legendFormat": "Requests/sec"
+          },
+          {
+            "expr": "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m]))",
+            "legendFormat": "95th Latency"
+          },
+          {
+            "expr": "rate(http_requests_total{status=~\"5..\"}[5m]) / rate(http_requests_total[5m])",
+            "legendFormat": "Error Rate"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "steps": [
+                {"color": "green", "value": null},
+                {"color": "yellow", "value": 0.02},
+                {"color": "red", "value": 0.05}
+              ]
+            }
+          }
+        },
+        "gridPos": {"h": 8, "w": 24, "x": 0, "y": 0}
+      },
+      {
+        "id": 2,
+        "title": "🔥 Request Rate",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(http_requests_total[5m])",
+            "legendFormat": "Total Requests"
+          },
+          {
+            "expr": "rate(http_requests_total{status=~\"2..\"}[5m])",
+            "legendFormat": "2xx Success"
+          },
+          {
+            "expr": "rate(http_requests_total{status=~\"4..\"}[5m])",
+            "legendFormat": "4xx Client Error"
+          },
+          {
+            "expr": "rate(http_requests_total{status=~\"5..\"}[5m])",
+            "legendFormat": "5xx Server Error"
+          }
+        ],
+        "yAxes": [
+          {
+            "label": "Requests/sec",
+            "min": 0
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8}
+      },
+      {
+        "id": 3,
+        "title": "⚡ Response Time",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.50, rate(http_request_duration_seconds_bucket[5m]))",
+            "legendFormat": "50th percentile"
+          },
+          {
+            "expr": "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m]))",
+            "legendFormat": "95th percentile"
+          },
+          {
+            "expr": "histogram_quantile(0.99, rate(http_request_duration_seconds_bucket[5m]))",
+            "legendFormat": "99th percentile"
+          }
+        ],
+        "yAxes": [
+          {
+            "label": "Seconds",
+            "min": 0
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8}
+      },
+      {
+        "id": 4,
+        "title": "🗄️ Database Performance",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "pg_stat_database_numbackends",
+            "legendFormat": "Active Connections"
+          },
+          {
+            "expr": "rate(pg_stat_database_xact_commit[5m])",
+            "legendFormat": "Commits/sec"
+          },
+          {
+            "expr": "rate(pg_stat_database_xact_rollback[5m])",
+            "legendFormat": "Rollbacks/sec"
+          },
+          {
+            "expr": "pg_stat_database_tup_inserted",
+            "legendFormat": "Inserts"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16}
+      },
+      {
+        "id": 5,
+        "title": "⚡ Redis Cache Performance",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "redis_connected_clients",
+            "legendFormat": "Connected Clients"
+          },
+          {
+            "expr": "rate(redis_keyspace_hits_total[5m])",
+            "legendFormat": "Cache Hits/sec"
+          },
+          {
+            "expr": "rate(redis_keyspace_misses_total[5m])",
+            "legendFormat": "Cache Misses/sec"
+          },
+          {
+            "expr": "redis_memory_used_bytes / redis_memory_max_bytes",
+            "legendFormat": "Memory Usage %"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16}
+      },
+      {
+        "id": 6,
+        "title": "🔌 WebSocket Connections",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "websocket_connections_active",
+            "legendFormat": "Active Connections"
+          },
+          {
+            "expr": "rate(websocket_messages_sent_total[5m])",
+            "legendFormat": "Messages Sent/sec"
+          },
+          {
+            "expr": "rate(websocket_messages_received_total[5m])",
+            "legendFormat": "Messages Received/sec"
+          },
+          {
+            "expr": "websocket_message_queue_size",
+            "legendFormat": "Queue Size"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 24, "x": 0, "y": 24}
+      },
+      {
+        "id": 7,
+        "title": "🖥️ Infrastructure Resources",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "100 - (avg by (instance) (irate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)",
+            "legendFormat": "CPU Usage % - {{instance}}"
+          },
+          {
+            "expr": "(node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100",
+            "legendFormat": "Memory Usage % - {{instance}}"
+          },
+          {
+            "expr": "(node_filesystem_size_bytes - node_filesystem_free_bytes) / node_filesystem_size_bytes * 100",
+            "legendFormat": "Disk Usage % - {{instance}}"
+          }
+        ],
+        "yAxes": [
+          {
+            "label": "Percentage",
+            "min": 0,
+            "max": 100
+          }
+        ],
+        "gridPos": {"h": 8, "w": 24, "x": 0, "y": 32}
+      },
+      {
+        "id": 8,
+        "title": "👥 User Activity",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "culturapulse_active_users",
+            "legendFormat": "Active Users"
+          },
+          {
+            "expr": "rate(culturapulse_user_signins_total[5m])",
+            "legendFormat": "Sign-ins/min"
+          },
+          {
+            "expr": "rate(culturapulse_posts_created_total[5m])",
+            "legendFormat": "Posts Created/min"
+          },
+          {
+            "expr": "rate(culturapulse_likes_total[5m])",
+            "legendFormat": "Likes/min"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 40}
+      },
+      {
+        "id": 9,
+        "title": "🤖 AI Recommendations",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(ai_recommendations_generated_total[5m])",
+            "legendFormat": "Recommendations/min"
+          },
+          {
+            "expr": "histogram_quantile(0.95, rate(ai_recommendation_latency_seconds_bucket[5m]))",
+            "legendFormat": "AI Latency (95th)"
+          },
+          {
+            "expr": "ai_cache_hit_rate",
+            "legendFormat": "AI Cache Hit Rate"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 40}
+      },
+      {
+        "id": 10,
+        "title": "🔒 Security Events",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(http_requests_total{status=\"401\"}[5m])",
+            "legendFormat": "Authentication Failures"
+          },
+          {
+            "expr": "rate(http_requests_total{status=\"403\"}[5m])",
+            "legendFormat": "Authorization Failures"
+          },
+          {
+            "expr": "rate(rate_limit_triggered_total[5m])",
+            "legendFormat": "Rate Limit Triggers"
+          },
+          {
+            "expr": "security_suspicious_events_total",
+            "legendFormat": "Suspicious Events"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 24, "x": 0, "y": 48}
+      },
+      {
+        "id": 11,
+        "title": "💰 Business Metrics",
+        "type": "singlestat",
+        "targets": [
+          {
+            "expr": "culturapulse_revenue_daily",
+            "legendFormat": "Daily Revenue"
+          },
+          {
+            "expr": "culturapulse_conversion_rate",
+            "legendFormat": "Conversion Rate"
+          },
+          {
+            "expr": "culturapulse_creator_onboarding_rate",
+            "legendFormat": "Creator Signups"
+          },
+          {
+            "expr": "culturapulse_retention_rate_d7",
+            "legendFormat": "D7 Retention"
+          }
+        ],
+        "valueName": "current",
+        "format": "short",
+        "gridPos": {"h": 6, "w": 24, "x": 0, "y": 56}
+      }
+    ],
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "refresh": "30s",
+    "schemaVersion": 27,
+    "version": 1,
+    "links": [
+      {
+        "title": "Incident Runbook",
+        "url": "https://github.com/culturapulse/docs/incident-runbook.md",
+        "type": "link"
+      },
+      {
+        "title": "Load Testing",
+        "url": "https://github.com/culturapulse/scripts/load-test.js",
+        "type": "link"
+      }
+    ]
+  }
+}

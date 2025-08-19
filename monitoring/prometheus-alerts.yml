@@ -1,0 +1,303 @@
+groups:
+- name: culturapulse.critical
+  rules:
+  # 🚨 Application Availability
+  - alert: ApplicationDown
+    expr: up{job="culturapulse-app"} == 0
+    for: 1m
+    labels:
+      severity: critical
+      team: platform
+    annotations:
+      summary: "CulturaPulse application is down"
+      description: "Application {{ $labels.instance }} has been down for more than 1 minute"
+      runbook_url: "https://github.com/culturapulse/docs/incident-runbook.md#application-indisponible"
+
+  - alert: HighErrorRate
+    expr: |
+      (
+        increase(http_requests_total{status=~"5.."}[5m]) / 
+        increase(http_requests_total[5m])
+      ) > 0.02
+    for: 2m
+    labels:
+      severity: critical
+      team: platform
+    annotations:
+      summary: "High error rate detected: {{ $value | humanizePercentage }}"
+      description: "Error rate is above 2% for more than 2 minutes"
+      runbook_url: "https://github.com/culturapulse/docs/incident-runbook.md#application-indisponible"
+
+  # ⚡ Performance Issues
+  - alert: HighLatency
+    expr: |
+      histogram_quantile(0.95, 
+        rate(http_request_duration_seconds_bucket[5m])
+      ) > 2
+    for: 5m
+    labels:
+      severity: warning
+      team: platform
+    annotations:
+      summary: "High latency detected: {{ $value }}s"
+      description: "95th percentile latency is above 2 seconds"
+      runbook_url: "https://github.com/culturapulse/docs/incident-runbook.md#performance-dégradée"
+
+  - alert: ExtremeLatency
+    expr: |
+      histogram_quantile(0.95, 
+        rate(http_request_duration_seconds_bucket[5m])
+      ) > 5
+    for: 2m
+    labels:
+      severity: critical
+      team: platform
+    annotations:
+      summary: "Extreme latency detected: {{ $value }}s"
+      description: "95th percentile latency is above 5 seconds"
+
+  # 🗄️ Database Issues
+  - alert: DatabaseDown
+    expr: up{job="postgresql"} == 0
+    for: 1m
+    labels:
+      severity: critical
+      team: database
+    annotations:
+      summary: "PostgreSQL database is down"
+      description: "Database {{ $labels.instance }} is not responding"
+      runbook_url: "https://github.com/culturapulse/docs/incident-runbook.md#problème-base-de-données"
+
+  - alert: DatabaseHighConnections
+    expr: |
+      (
+        pg_stat_database_numbackends / 
+        pg_settings_max_connections
+      ) > 0.8
+    for: 5m
+    labels:
+      severity: warning
+      team: database
+    annotations:
+      summary: "Database connection pool nearly exhausted"
+      description: "{{ $value | humanizePercentage }} of max connections in use"
+
+  - alert: DatabaseSlowQueries
+    expr: |
+      rate(pg_stat_statements_total_time_seconds[5m]) / 
+      rate(pg_stat_statements_calls[5m]) > 1
+    for: 10m
+    labels:
+      severity: warning
+      team: database
+    annotations:
+      summary: "Database queries are running slowly"
+      description: "Average query time is {{ $value }}s"
+
+  # ⚡ Redis Issues
+  - alert: RedisDown
+    expr: up{job="redis"} == 0
+    for: 1m
+    labels:
+      severity: critical
+      team: platform
+    annotations:
+      summary: "Redis cache is down"
+      description: "Redis instance {{ $labels.instance }} is not responding"
+      runbook_url: "https://github.com/culturapulse/docs/incident-runbook.md#performance-dégradée"
+
+  - alert: RedisHighMemoryUsage
+    expr: |
+      (
+        redis_memory_used_bytes / 
+        redis_memory_max_bytes
+      ) > 0.9
+    for: 5m
+    labels:
+      severity: warning
+      team: platform
+    annotations:
+      summary: "Redis memory usage is high"
+      description: "Redis memory usage is {{ $value | humanizePercentage }}"
+
+  - alert: RedisCacheMissRateHigh
+    expr: |
+      (
+        increase(redis_keyspace_misses_total[5m]) / 
+        (increase(redis_keyspace_hits_total[5m]) + increase(redis_keyspace_misses_total[5m]))
+      ) > 0.5
+    for: 10m
+    labels:
+      severity: warning
+      team: platform
+    annotations:
+      summary: "Redis cache miss rate is high"
+      description: "Cache miss rate is {{ $value | humanizePercentage }}"
+
+- name: culturapulse.infrastructure
+  rules:
+  # 🖥️ Infrastructure Monitoring
+  - alert: HighCPUUsage
+    expr: |
+      (
+        100 - (avg by (instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)
+      ) > 80
+    for: 10m
+    labels:
+      severity: warning
+      team: infrastructure
+    annotations:
+      summary: "High CPU usage detected"
+      description: "CPU usage is {{ $value }}% on {{ $labels.instance }}"
+
+  - alert: HighMemoryUsage
+    expr: |
+      (
+        (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / 
+        node_memory_MemTotal_bytes
+      ) > 0.9
+    for: 5m
+    labels:
+      severity: warning
+      team: infrastructure
+    annotations:
+      summary: "High memory usage detected"
+      description: "Memory usage is {{ $value | humanizePercentage }} on {{ $labels.instance }}"
+
+  - alert: DiskSpaceLow
+    expr: |
+      (
+        (node_filesystem_size_bytes - node_filesystem_free_bytes) / 
+        node_filesystem_size_bytes
+      ) > 0.85
+    for: 5m
+    labels:
+      severity: warning
+      team: infrastructure
+    annotations:
+      summary: "Disk space running low"
+      description: "Disk usage is {{ $value | humanizePercentage }} on {{ $labels.instance }}"
+
+  - alert: DiskSpaceCritical
+    expr: |
+      (
+        (node_filesystem_size_bytes - node_filesystem_free_bytes) / 
+        node_filesystem_size_bytes
+      ) > 0.95
+    for: 1m
+    labels:
+      severity: critical
+      team: infrastructure
+    annotations:
+      summary: "Disk space critically low"
+      description: "Disk usage is {{ $value | humanizePercentage }} on {{ $labels.instance }}"
+
+- name: culturapulse.websocket
+  rules:
+  # 🔌 WebSocket Monitoring
+  - alert: WebSocketConnectionsHigh
+    expr: websocket_connections_active > 8000
+    for: 5m
+    labels:
+      severity: warning
+      team: platform
+    annotations:
+      summary: "High number of WebSocket connections"
+      description: "{{ $value }} active WebSocket connections"
+
+  - alert: WebSocketConnectionsCritical
+    expr: websocket_connections_active > 10000
+    for: 2m
+    labels:
+      severity: critical
+      team: platform
+    annotations:
+      summary: "Critical number of WebSocket connections"
+      description: "{{ $value }} active WebSocket connections - approaching limits"
+
+  - alert: WebSocketMessageQueueHigh
+    expr: websocket_message_queue_size > 1000
+    for: 5m
+    labels:
+      severity: warning
+      team: platform
+    annotations:
+      summary: "WebSocket message queue is growing"
+      description: "{{ $value }} messages in WebSocket queue"
+
+- name: culturapulse.business
+  rules:
+  # 📊 Business Metrics
+  - alert: LowUserEngagement
+    expr: |
+      (
+        rate(http_requests_total{endpoint="/api/social/posts"}[1h]) / 
+        avg_over_time(culturapulse_active_users[1h])
+      ) < 0.1
+    for: 30m
+    labels:
+      severity: warning
+      team: product
+    annotations:
+      summary: "User engagement is low"
+      description: "Post creation rate per active user is {{ $value }}"
+
+  - alert: HighUserChurn
+    expr: |
+      (
+        increase(culturapulse_user_signouts_total[24h]) / 
+        increase(culturapulse_user_signins_total[24h])
+      ) > 0.3
+    for: 1h
+    labels:
+      severity: warning
+      team: product
+    annotations:
+      summary: "High user churn detected"
+      description: "Churn rate is {{ $value | humanizePercentage }} in the last 24h"
+
+  - alert: RecommendationEngineDown
+    expr: up{job="ai-recommendations"} == 0
+    for: 5m
+    labels:
+      severity: warning
+      team: ai
+    annotations:
+      summary: "AI recommendation engine is down"
+      description: "Recommendation service is not responding"
+
+- name: culturapulse.security
+  rules:
+  # 🔒 Security Monitoring
+  - alert: SuspiciousLoginActivity
+    expr: |
+      increase(http_requests_total{endpoint="/api/auth/signin", status="401"}[5m]) > 50
+    for: 2m
+    labels:
+      severity: warning
+      team: security
+    annotations:
+      summary: "Suspicious login activity detected"
+      description: "{{ $value }} failed login attempts in 5 minutes"
+
+  - alert: RateLimitTriggered
+    expr: |
+      increase(rate_limit_triggered_total[5m]) > 100
+    for: 5m
+    labels:
+      severity: warning
+      team: security
+    annotations:
+      summary: "Rate limiting frequently triggered"
+      description: "{{ $value }} rate limit triggers in 5 minutes"
+
+  - alert: UnauthorizedAPIAccess
+    expr: |
+      increase(http_requests_total{status="403"}[10m]) > 20
+    for: 5m
+    labels:
+      severity: warning
+      team: security
+    annotations:
+      summary: "Multiple unauthorized access attempts"
+      description: "{{ $value }} 403 responses in 10 minutes"

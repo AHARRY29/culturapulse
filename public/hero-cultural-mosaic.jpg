@@ -1,0 +1,14 @@
+<!-- Placeholder Hero Image -->
+<svg width="1200" height="600" viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="heroGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8050F6;stop-opacity:1" />
+      <stop offset="30%" style="stop-color:#EC4899;stop-opacity:1" />
+      <stop offset="60%" style="stop-color:#06B6D4;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#F59731;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="600" fill="url(#heroGradient)"/>
+  <text x="600" y="300" text-anchor="middle" font-family="Arial, sans-serif" font-size="48" font-weight="bold" fill="white" opacity="0.9">CulturaPulse</text>
+  <text x="600" y="350" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" fill="white" opacity="0.8">Réseau Social Culturel Mondial</text>
+</svg>

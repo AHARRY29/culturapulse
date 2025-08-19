@@ -1,0 +1,273 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String            @id @default(cuid())
+  // Onboarding fields
+  onboardingCompleted Boolean @default(false)
+  bio             String?
+  location        String?
+  dateOfBirth     DateTime?
+  interests       String?   // JSON array
+  musicGenres     String?   // JSON array
+  fashionStyles   String?   // JSON array
+  followersCount  Int       @default(0)
+  followingCount  Int       @default(0)
+  name            String?
+  email           String?           @unique
+  emailVerified   DateTime?
+  image           String?
+  // Champ de mot de passe pour l'authentification
+  hashedPassword  String?
+  accounts        Account[]
+  sessions        Session[]
+  // Champs d'abonnement
+  subscriptionStatus String?         @default("Free")
+  subscriptionTier  String?         @default("Free")
+  // Champs Stripe
+  stripeCustomerId         String?   @unique
+  stripeSubscriptionId     String?   @unique
+  stripePriceId            String?
+  stripeCurrentPeriodStart DateTime?
+  stripeCurrentPeriodEnd   DateTime?
+  stripeCancelAtPeriodEnd  Boolean?  @default(false)
+  // Autres champs
+  isBetaTester    Boolean           @default(false)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  preferences     UserPreference?
+  playlistCaches  PlaylistCache[]
+  lookCaches      LookCache[]
+  feedPosts       FeedPost[]
+  likes           Like[]
+  comments        Comment[]
+  savedEvents     SavedEvent[]
+  // Social relationships
+  following       Follow[]      @relation("UserFollowing")
+  followers       Follow[]      @relation("UserFollowers")
+  // Notifications
+  notifications   Notification[]
+  notificationPrefs NotificationPreference?
+}
+
+model UserPreference {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  musicGenres     String   // JSON string for genre preferences
+  artists         String   // JSON string for favorite artists
+  clothingStyles  String   // JSON string for fashion style preferences
+  favoriteColors  String   // JSON string for color preferences
+  budget          String?   // Budget range for clothing
+  season          String?   // Preferred season for clothing recommendations
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model PlaylistCache {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  promptHash      String
+  date            DateTime @default(now())
+  responseJSON    String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([userId, promptHash])
+  @@unique([userId, promptHash, date])
+}
+
+model LookCache {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  promptHash      String
+  date            DateTime @default(now())
+  responseJSON    String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([userId, promptHash])
+  @@unique([userId, promptHash, date])
+}
+
+model FeedPost {
+  id              String    @id @default(cuid())
+  authorId        String
+  author          User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  content         String
+  type            String    // "Playlist" / "Look" / "UGC"
+  attachedData    String?   // JSON data
+  likesCount      Int       @default(0)
+  commentsCount   Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  likes           Like[]
+  comments        Comment[]
+}
+
+model Like {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  postId          String
+  post            FeedPost  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  createdAt       DateTime  @default(now())
+
+  @@unique([userId, postId])
+}
+
+model Comment {
+  id              String    @id @default(cuid())
+  content         String
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  postId          String
+  post            FeedPost  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+// NextAuth models
+model Account {
+  id                 String  @id @default(cuid())
+  userId             String
+  type               String
+  provider           String
+  providerAccountId  String
+  refresh_token      String?
+  access_token       String?
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String?
+  session_state      String?
+  user               User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Event {
+  id              String        @id @default(cuid())
+  title           String
+  description     String
+  date            DateTime
+  location        String
+  imageUrl        String
+  category        String        // 'music', 'fashion', 'both'
+  attendees       Int           @default(0)
+  price           Float         @default(0)
+  isFeatured      Boolean       @default(false)
+  tags            String   // JSON string of tags
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  savedBy         SavedEvent[]
+}
+
+model SavedEvent {
+  id              String        @id @default(cuid())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  eventId         String
+  event           Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  createdAt       DateTime      @default(now())
+
+  @@unique([userId, eventId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model StripeCustomer {
+  id               String @id @default(cuid())
+  userId           String @unique
+  stripeCustomerId String @unique
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model BetaCode {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  isUsed      Boolean  @default(false)
+  usedById    String?  
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+}
+
+model BetaFeedback {
+  id          String   @id @default(cuid())
+  feedbackType String   // "UI", "Features", "Bugs", "Other"
+  content     String
+  rating      Int?     // 1-5 star rating
+  email       String?  // Optional email for follow-up
+  createdAt   DateTime @default(now())
+}
+
+// Social models
+model Follow {
+  id          String   @id @default(cuid())
+  followerId  String
+  followingId String
+  follower    User     @relation("UserFollowing", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("UserFollowers", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  
+  @@unique([followerId, followingId])
+}
+
+// Notification models
+model Notification {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        String   // 'like', 'comment', 'follow', 'mention', 'trend', 'system'
+  title       String
+  message     String
+  data        String?  // JSON metadata
+  read        Boolean  @default(false)
+  priority    String   @default("medium") // 'low', 'medium', 'high'
+  createdAt   DateTime @default(now())
+  
+  @@index([userId, read])
+  @@index([userId, createdAt])
+}
+
+model NotificationPreference {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  enabled     Boolean  @default(true)
+  sound       Boolean  @default(true)
+  browser     Boolean  @default(true)
+  email       Boolean  @default(false)
+  types       String   @default("[\"like\",\"comment\",\"follow\",\"mention\"]")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

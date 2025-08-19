@@ -1,0 +1,404 @@
+{
+  "timestamp": "2025-08-16T13:02:52.908Z",
+  "total": 15,
+  "successful": 4,
+  "failed": 11,
+  "workingFeatures": [],
+  "details": [
+    {
+      "path": "/api/health",
+      "method": "GET",
+      "status": 500,
+      "headers": {
+        "x-frame-options": "DENY",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=()",
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-headers": "Content-Type, Authorization",
+        "cache-control": "no-store, must-revalidate",
+        "etag": "\"4hwpdcg12b2zv\"",
+        "content-type": "text/html; charset=utf-8",
+        "content-length": "3883",
+        "vary": "Accept-Encoding",
+        "date": "Sat, 16 Aug 2025 13:02:52 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5"
+      },
+      "body": "<!DOCTYPE html><html><head><style data-next-hide-fouc=\"true\">body{display:none}</style><noscript data-next-hide-fouc=\"true\"><style>body{display:block}</style></noscript><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width\"/><meta name=\"next-head-count\" content=\"2\"/><noscript data-n-css=\"\"></noscript><script defer=\"\" nomodule=\"\" src=\"/_next/static/chunks/polyfills.js\"></script><script src=\"/_next/static/chunks/fallback/webpack.js\" defer=\"\"></script><script src=\"/_next/static/c",
+      "success": false
+    },
+    {
+      "path": "/fr",
+      "method": "GET",
+      "status": 500,
+      "headers": {
+        "x-frame-options": "DENY",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=()",
+        "link": "<http://localhost:3000/fr>; rel=\"alternate\"; hreflang=\"fr\", <http://localhost:3000/en>; rel=\"alternate\"; hreflang=\"en\", <http://localhost:3000/es>; rel=\"alternate\"; hreflang=\"es\", <http://localhost:3000/de>; rel=\"alternate\"; hreflang=\"de\", <http://localhost:3000/it>; rel=\"alternate\"; hreflang=\"it\", <http://localhost:3000/pt>; rel=\"alternate\"; hreflang=\"pt\", <http://localhost:3000/ar>; rel=\"alternate\"; hreflang=\"ar\", <http://localhost:3000/zh>; rel=\"alternate\"; hreflang=\"zh\", <http://localhost:3000/ja>; rel=\"alternate\"; hreflang=\"ja\", <http://localhost:3000/ko>; rel=\"alternate\"; hreflang=\"ko\", <http://localhost:3000/ru>; rel=\"alternate\"; hreflang=\"ru\", <http://localhost:3000/hi>; rel=\"alternate\"; hreflang=\"hi\", <http://localhost:3000/tr>; rel=\"alternate\"; hreflang=\"tr\", <http://localhost:3000/nl>; rel=\"alternate\"; hreflang=\"nl\", <http://localhost:3000/sv>; rel=\"alternate\"; hreflang=\"sv\", <http://localhost:3000/no>; rel=\"alternate\"; hreflang=\"no\", <http://localhost:3000/da>; rel=\"alternate\"; hreflang=\"da\", <http://localhost:3000/fi>; rel=\"alternate\"; hreflang=\"fi\", <http://localhost:3000/pl>; rel=\"alternate\"; hreflang=\"pl\", <http://localhost:3000/cs>; rel=\"alternate\"; hreflang=\"cs\", <http://localhost:3000/hu>; rel=\"alternate\"; hreflang=\"hu\", <http://localhost:3000/ro>; rel=\"alternate\"; hreflang=\"ro\", <http://localhost:3000/bg>; rel=\"alternate\"; hreflang=\"bg\", <http://localhost:3000/hr>; rel=\"alternate\"; hreflang=\"hr\", <http://localhost:3000/sk>; rel=\"alternate\"; hreflang=\"sk\", <http://localhost:3000/sl>; rel=\"alternate\"; hreflang=\"sl\", <http://localhost:3000/et>; rel=\"alternate\"; hreflang=\"et\", <http://localhost:3000/lv>; rel=\"alternate\"; hreflang=\"lv\", <http://localhost:3000/lt>; rel=\"alternate\"; hreflang=\"lt\", <http://localhost:3000/mt>; rel=\"alternate\"; hreflang=\"mt\", <http://localhost:3000/>; rel=\"alternate\"; hreflang=\"x-default\"",
+        "set-cookie": [
+          "NEXT_LOCALE=fr; Path=/; SameSite=lax"
+        ],
+        "x-app-name": "CulturaPulse",
+        "x-app-version": "2.0.0",
+        "x-dns-prefetch-control": "on",
+        "x-robots-tag": "index, follow",
+        "x-middleware-rewrite": "/fr",
+        "cache-control": "no-store, must-revalidate",
+        "etag": "\"4hwpdcg12b2zv\"",
+        "content-type": "text/html; charset=utf-8",
+        "content-length": "3883",
+        "vary": "Accept-Encoding",
+        "date": "Sat, 16 Aug 2025 13:02:52 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5"
+      },
+      "body": "<!DOCTYPE html><html><head><style data-next-hide-fouc=\"true\">body{display:none}</style><noscript data-next-hide-fouc=\"true\"><style>body{display:block}</style></noscript><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width\"/><meta name=\"next-head-count\" content=\"2\"/><noscript data-n-css=\"\"></noscript><script defer=\"\" nomodule=\"\" src=\"/_next/static/chunks/polyfills.js\"></script><script src=\"/_next/static/chunks/fallback/webpack.js\" defer=\"\"></script><script src=\"/_next/static/c",
+      "success": false
+    },
+    {
+      "path": "/en",
+      "method": "GET",
+      "status": 500,
+      "headers": {
+        "x-frame-options": "DENY",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=()",
+        "link": "<http://localhost:3000/fr>; rel=\"alternate\"; hreflang=\"fr\", <http://localhost:3000/en>; rel=\"alternate\"; hreflang=\"en\", <http://localhost:3000/es>; rel=\"alternate\"; hreflang=\"es\", <http://localhost:3000/de>; rel=\"alternate\"; hreflang=\"de\", <http://localhost:3000/it>; rel=\"alternate\"; hreflang=\"it\", <http://localhost:3000/pt>; rel=\"alternate\"; hreflang=\"pt\", <http://localhost:3000/ar>; rel=\"alternate\"; hreflang=\"ar\", <http://localhost:3000/zh>; rel=\"alternate\"; hreflang=\"zh\", <http://localhost:3000/ja>; rel=\"alternate\"; hreflang=\"ja\", <http://localhost:3000/ko>; rel=\"alternate\"; hreflang=\"ko\", <http://localhost:3000/ru>; rel=\"alternate\"; hreflang=\"ru\", <http://localhost:3000/hi>; rel=\"alternate\"; hreflang=\"hi\", <http://localhost:3000/tr>; rel=\"alternate\"; hreflang=\"tr\", <http://localhost:3000/nl>; rel=\"alternate\"; hreflang=\"nl\", <http://localhost:3000/sv>; rel=\"alternate\"; hreflang=\"sv\", <http://localhost:3000/no>; rel=\"alternate\"; hreflang=\"no\", <http://localhost:3000/da>; rel=\"alternate\"; hreflang=\"da\", <http://localhost:3000/fi>; rel=\"alternate\"; hreflang=\"fi\", <http://localhost:3000/pl>; rel=\"alternate\"; hreflang=\"pl\", <http://localhost:3000/cs>; rel=\"alternate\"; hreflang=\"cs\", <http://localhost:3000/hu>; rel=\"alternate\"; hreflang=\"hu\", <http://localhost:3000/ro>; rel=\"alternate\"; hreflang=\"ro\", <http://localhost:3000/bg>; rel=\"alternate\"; hreflang=\"bg\", <http://localhost:3000/hr>; rel=\"alternate\"; hreflang=\"hr\", <http://localhost:3000/sk>; rel=\"alternate\"; hreflang=\"sk\", <http://localhost:3000/sl>; rel=\"alternate\"; hreflang=\"sl\", <http://localhost:3000/et>; rel=\"alternate\"; hreflang=\"et\", <http://localhost:3000/lv>; rel=\"alternate\"; hreflang=\"lv\", <http://localhost:3000/lt>; rel=\"alternate\"; hreflang=\"lt\", <http://localhost:3000/mt>; rel=\"alternate\"; hreflang=\"mt\", <http://localhost:3000/>; rel=\"alternate\"; hreflang=\"x-default\"",
+        "set-cookie": [
+          "NEXT_LOCALE=en; Path=/; SameSite=lax"
+        ],
+        "x-app-name": "CulturaPulse",
+        "x-app-version": "2.0.0",
+        "x-dns-prefetch-control": "on",
+        "x-robots-tag": "index, follow",
+        "x-middleware-rewrite": "/en",
+        "cache-control": "no-store, must-revalidate",
+        "etag": "\"4hwpdcg12b2zv\"",
+        "content-type": "text/html; charset=utf-8",
+        "content-length": "3883",
+        "vary": "Accept-Encoding",
+        "date": "Sat, 16 Aug 2025 13:02:52 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5"
+      },
+      "body": "<!DOCTYPE html><html><head><style data-next-hide-fouc=\"true\">body{display:none}</style><noscript data-next-hide-fouc=\"true\"><style>body{display:block}</style></noscript><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width\"/><meta name=\"next-head-count\" content=\"2\"/><noscript data-n-css=\"\"></noscript><script defer=\"\" nomodule=\"\" src=\"/_next/static/chunks/polyfills.js\"></script><script src=\"/_next/static/chunks/fallback/webpack.js\" defer=\"\"></script><script src=\"/_next/static/c",
+      "success": false
+    },
+    {
+      "path": "/api/events",
+      "method": "GET",
+      "status": 500,
+      "headers": {
+        "x-frame-options": "DENY",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=()",
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-headers": "Content-Type, Authorization",
+        "cache-control": "no-store, must-revalidate",
+        "etag": "\"4hwpdcg12b2zv\"",
+        "content-type": "text/html; charset=utf-8",
+        "content-length": "3883",
+        "vary": "Accept-Encoding",
+        "date": "Sat, 16 Aug 2025 13:02:52 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5"
+      },
+      "body": "<!DOCTYPE html><html><head><style data-next-hide-fouc=\"true\">body{display:none}</style><noscript data-next-hide-fouc=\"true\"><style>body{display:block}</style></noscript><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width\"/><meta name=\"next-head-count\" content=\"2\"/><noscript data-n-css=\"\"></noscript><script defer=\"\" nomodule=\"\" src=\"/_next/static/chunks/polyfills.js\"></script><script src=\"/_next/static/chunks/fallback/webpack.js\" defer=\"\"></script><script src=\"/_next/static/c",
+      "success": false
+    },
+    {
+      "path": "/api/recommendations/playlist",
+      "method": "POST",
+      "status": 500,
+      "headers": {
+        "x-frame-options": "DENY",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=()",
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-headers": "Content-Type, Authorization",
+        "cache-control": "no-store, must-revalidate",
+        "etag": "\"4hwpdcg12b2zv\"",
+        "content-type": "text/html; charset=utf-8",
+        "content-length": "3883",
+        "vary": "Accept-Encoding",
+        "date": "Sat, 16 Aug 2025 13:02:52 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5"
+      },
+      "body": "<!DOCTYPE html><html><head><style data-next-hide-fouc=\"true\">body{display:none}</style><noscript data-next-hide-fouc=\"true\"><style>body{display:block}</style></noscript><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width\"/><meta name=\"next-head-count\" content=\"2\"/><noscript data-n-css=\"\"></noscript><script defer=\"\" nomodule=\"\" src=\"/_next/static/chunks/polyfills.js\"></script><script src=\"/_next/static/chunks/fallback/webpack.js\" defer=\"\"></script><script src=\"/_next/static/c",
+      "success": false
+    },
+    {
+      "path": "/api/recommendations/look",
+      "method": "POST",
+      "status": 500,
+      "headers": {
+        "x-frame-options": "DENY",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=()",
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-headers": "Content-Type, Authorization",
+        "cache-control": "no-store, must-revalidate",
+        "etag": "\"4hwpdcg12b2zv\"",
+        "content-type": "text/html; charset=utf-8",
+        "content-length": "3883",
+        "vary": "Accept-Encoding",
+        "date": "Sat, 16 Aug 2025 13:02:52 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5"
+      },
+      "body": "<!DOCTYPE html><html><head><style data-next-hide-fouc=\"true\">body{display:none}</style><noscript data-next-hide-fouc=\"true\"><style>body{display:block}</style></noscript><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width\"/><meta name=\"next-head-count\" content=\"2\"/><noscript data-n-css=\"\"></noscript><script defer=\"\" nomodule=\"\" src=\"/_next/static/chunks/polyfills.js\"></script><script src=\"/_next/static/chunks/fallback/webpack.js\" defer=\"\"></script><script src=\"/_next/static/c",
+      "success": false
+    },
+    {
+      "path": "/about",
+      "method": "GET",
+      "status": 307,
+      "headers": {
+        "x-frame-options": "DENY",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=()",
+        "cache-control": "public, max-age=3600, s-maxage=3600",
+        "location": "/fr/about",
+        "set-cookie": [
+          "NEXT_LOCALE=fr; Path=/; SameSite=lax"
+        ],
+        "x-app-name": "CulturaPulse",
+        "x-app-version": "2.0.0",
+        "x-dns-prefetch-control": "on",
+        "x-robots-tag": "index, follow",
+        "date": "Sat, 16 Aug 2025 13:02:52 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "/fr/about",
+      "success": true
+    },
+    {
+      "path": "/contact",
+      "method": "GET",
+      "status": 307,
+      "headers": {
+        "x-frame-options": "DENY",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=()",
+        "location": "/fr/contact",
+        "set-cookie": [
+          "NEXT_LOCALE=fr; Path=/; SameSite=lax"
+        ],
+        "x-app-name": "CulturaPulse",
+        "x-app-version": "2.0.0",
+        "x-dns-prefetch-control": "on",
+        "x-robots-tag": "index, follow",
+        "date": "Sat, 16 Aug 2025 13:02:52 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "/fr/contact",
+      "success": true
+    },
+    {
+      "path": "/login",
+      "method": "GET",
+      "status": 307,
+      "headers": {
+        "x-frame-options": "DENY",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=()",
+        "location": "/fr/login",
+        "set-cookie": [
+          "NEXT_LOCALE=fr; Path=/; SameSite=lax"
+        ],
+        "x-app-name": "CulturaPulse",
+        "x-app-version": "2.0.0",
+        "x-dns-prefetch-control": "on",
+        "x-robots-tag": "index, follow",
+        "date": "Sat, 16 Aug 2025 13:02:52 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "/fr/login",
+      "success": true
+    },
+    {
+      "path": "/fr/dashboard",
+      "method": "GET",
+      "status": 500,
+      "headers": {
+        "x-frame-options": "DENY",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=()",
+        "link": "<http://localhost:3000/fr/dashboard>; rel=\"alternate\"; hreflang=\"fr\", <http://localhost:3000/en/dashboard>; rel=\"alternate\"; hreflang=\"en\", <http://localhost:3000/es/dashboard>; rel=\"alternate\"; hreflang=\"es\", <http://localhost:3000/de/dashboard>; rel=\"alternate\"; hreflang=\"de\", <http://localhost:3000/it/dashboard>; rel=\"alternate\"; hreflang=\"it\", <http://localhost:3000/pt/dashboard>; rel=\"alternate\"; hreflang=\"pt\", <http://localhost:3000/ar/dashboard>; rel=\"alternate\"; hreflang=\"ar\", <http://localhost:3000/zh/dashboard>; rel=\"alternate\"; hreflang=\"zh\", <http://localhost:3000/ja/dashboard>; rel=\"alternate\"; hreflang=\"ja\", <http://localhost:3000/ko/dashboard>; rel=\"alternate\"; hreflang=\"ko\", <http://localhost:3000/ru/dashboard>; rel=\"alternate\"; hreflang=\"ru\", <http://localhost:3000/hi/dashboard>; rel=\"alternate\"; hreflang=\"hi\", <http://localhost:3000/tr/dashboard>; rel=\"alternate\"; hreflang=\"tr\", <http://localhost:3000/nl/dashboard>; rel=\"alternate\"; hreflang=\"nl\", <http://localhost:3000/sv/dashboard>; rel=\"alternate\"; hreflang=\"sv\", <http://localhost:3000/no/dashboard>; rel=\"alternate\"; hreflang=\"no\", <http://localhost:3000/da/dashboard>; rel=\"alternate\"; hreflang=\"da\", <http://localhost:3000/fi/dashboard>; rel=\"alternate\"; hreflang=\"fi\", <http://localhost:3000/pl/dashboard>; rel=\"alternate\"; hreflang=\"pl\", <http://localhost:3000/cs/dashboard>; rel=\"alternate\"; hreflang=\"cs\", <http://localhost:3000/hu/dashboard>; rel=\"alternate\"; hreflang=\"hu\", <http://localhost:3000/ro/dashboard>; rel=\"alternate\"; hreflang=\"ro\", <http://localhost:3000/bg/dashboard>; rel=\"alternate\"; hreflang=\"bg\", <http://localhost:3000/hr/dashboard>; rel=\"alternate\"; hreflang=\"hr\", <http://localhost:3000/sk/dashboard>; rel=\"alternate\"; hreflang=\"sk\", <http://localhost:3000/sl/dashboard>; rel=\"alternate\"; hreflang=\"sl\", <http://localhost:3000/et/dashboard>; rel=\"alternate\"; hreflang=\"et\", <http://localhost:3000/lv/dashboard>; rel=\"alternate\"; hreflang=\"lv\", <http://localhost:3000/lt/dashboard>; rel=\"alternate\"; hreflang=\"lt\", <http://localhost:3000/mt/dashboard>; rel=\"alternate\"; hreflang=\"mt\", <http://localhost:3000/dashboard>; rel=\"alternate\"; hreflang=\"x-default\"",
+        "set-cookie": [
+          "NEXT_LOCALE=fr; Path=/; SameSite=lax"
+        ],
+        "x-app-name": "CulturaPulse",
+        "x-app-version": "2.0.0",
+        "x-dns-prefetch-control": "on",
+        "x-robots-tag": "index, follow",
+        "x-middleware-rewrite": "/fr/dashboard",
+        "cache-control": "no-store, must-revalidate",
+        "etag": "\"4hwpdcg12b2zv\"",
+        "content-type": "text/html; charset=utf-8",
+        "content-length": "3883",
+        "vary": "Accept-Encoding",
+        "date": "Sat, 16 Aug 2025 13:02:52 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5"
+      },
+      "body": "<!DOCTYPE html><html><head><style data-next-hide-fouc=\"true\">body{display:none}</style><noscript data-next-hide-fouc=\"true\"><style>body{display:block}</style></noscript><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width\"/><meta name=\"next-head-count\" content=\"2\"/><noscript data-n-css=\"\"></noscript><script defer=\"\" nomodule=\"\" src=\"/_next/static/chunks/polyfills.js\"></script><script src=\"/_next/static/chunks/fallback/webpack.js\" defer=\"\"></script><script src=\"/_next/static/c",
+      "success": false
+    },
+    {
+      "path": "/fr/discover",
+      "method": "GET",
+      "status": 500,
+      "headers": {
+        "x-frame-options": "DENY",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=()",
+        "link": "<http://localhost:3000/fr/discover>; rel=\"alternate\"; hreflang=\"fr\", <http://localhost:3000/en/discover>; rel=\"alternate\"; hreflang=\"en\", <http://localhost:3000/es/discover>; rel=\"alternate\"; hreflang=\"es\", <http://localhost:3000/de/discover>; rel=\"alternate\"; hreflang=\"de\", <http://localhost:3000/it/discover>; rel=\"alternate\"; hreflang=\"it\", <http://localhost:3000/pt/discover>; rel=\"alternate\"; hreflang=\"pt\", <http://localhost:3000/ar/discover>; rel=\"alternate\"; hreflang=\"ar\", <http://localhost:3000/zh/discover>; rel=\"alternate\"; hreflang=\"zh\", <http://localhost:3000/ja/discover>; rel=\"alternate\"; hreflang=\"ja\", <http://localhost:3000/ko/discover>; rel=\"alternate\"; hreflang=\"ko\", <http://localhost:3000/ru/discover>; rel=\"alternate\"; hreflang=\"ru\", <http://localhost:3000/hi/discover>; rel=\"alternate\"; hreflang=\"hi\", <http://localhost:3000/tr/discover>; rel=\"alternate\"; hreflang=\"tr\", <http://localhost:3000/nl/discover>; rel=\"alternate\"; hreflang=\"nl\", <http://localhost:3000/sv/discover>; rel=\"alternate\"; hreflang=\"sv\", <http://localhost:3000/no/discover>; rel=\"alternate\"; hreflang=\"no\", <http://localhost:3000/da/discover>; rel=\"alternate\"; hreflang=\"da\", <http://localhost:3000/fi/discover>; rel=\"alternate\"; hreflang=\"fi\", <http://localhost:3000/pl/discover>; rel=\"alternate\"; hreflang=\"pl\", <http://localhost:3000/cs/discover>; rel=\"alternate\"; hreflang=\"cs\", <http://localhost:3000/hu/discover>; rel=\"alternate\"; hreflang=\"hu\", <http://localhost:3000/ro/discover>; rel=\"alternate\"; hreflang=\"ro\", <http://localhost:3000/bg/discover>; rel=\"alternate\"; hreflang=\"bg\", <http://localhost:3000/hr/discover>; rel=\"alternate\"; hreflang=\"hr\", <http://localhost:3000/sk/discover>; rel=\"alternate\"; hreflang=\"sk\", <http://localhost:3000/sl/discover>; rel=\"alternate\"; hreflang=\"sl\", <http://localhost:3000/et/discover>; rel=\"alternate\"; hreflang=\"et\", <http://localhost:3000/lv/discover>; rel=\"alternate\"; hreflang=\"lv\", <http://localhost:3000/lt/discover>; rel=\"alternate\"; hreflang=\"lt\", <http://localhost:3000/mt/discover>; rel=\"alternate\"; hreflang=\"mt\", <http://localhost:3000/discover>; rel=\"alternate\"; hreflang=\"x-default\"",
+        "set-cookie": [
+          "NEXT_LOCALE=fr; Path=/; SameSite=lax"
+        ],
+        "x-app-name": "CulturaPulse",
+        "x-app-version": "2.0.0",
+        "x-dns-prefetch-control": "on",
+        "x-robots-tag": "index, follow",
+        "x-middleware-rewrite": "/fr/discover",
+        "cache-control": "no-store, must-revalidate",
+        "etag": "\"4hwpdcg12b2zv\"",
+        "content-type": "text/html; charset=utf-8",
+        "content-length": "3883",
+        "vary": "Accept-Encoding",
+        "date": "Sat, 16 Aug 2025 13:02:52 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5"
+      },
+      "body": "<!DOCTYPE html><html><head><style data-next-hide-fouc=\"true\">body{display:none}</style><noscript data-next-hide-fouc=\"true\"><style>body{display:block}</style></noscript><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width\"/><meta name=\"next-head-count\" content=\"2\"/><noscript data-n-css=\"\"></noscript><script defer=\"\" nomodule=\"\" src=\"/_next/static/chunks/polyfills.js\"></script><script src=\"/_next/static/chunks/fallback/webpack.js\" defer=\"\"></script><script src=\"/_next/static/c",
+      "success": false
+    },
+    {
+      "path": "/fr/social",
+      "method": "GET",
+      "status": 500,
+      "headers": {
+        "x-frame-options": "DENY",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=()",
+        "link": "<http://localhost:3000/fr/social>; rel=\"alternate\"; hreflang=\"fr\", <http://localhost:3000/en/social>; rel=\"alternate\"; hreflang=\"en\", <http://localhost:3000/es/social>; rel=\"alternate\"; hreflang=\"es\", <http://localhost:3000/de/social>; rel=\"alternate\"; hreflang=\"de\", <http://localhost:3000/it/social>; rel=\"alternate\"; hreflang=\"it\", <http://localhost:3000/pt/social>; rel=\"alternate\"; hreflang=\"pt\", <http://localhost:3000/ar/social>; rel=\"alternate\"; hreflang=\"ar\", <http://localhost:3000/zh/social>; rel=\"alternate\"; hreflang=\"zh\", <http://localhost:3000/ja/social>; rel=\"alternate\"; hreflang=\"ja\", <http://localhost:3000/ko/social>; rel=\"alternate\"; hreflang=\"ko\", <http://localhost:3000/ru/social>; rel=\"alternate\"; hreflang=\"ru\", <http://localhost:3000/hi/social>; rel=\"alternate\"; hreflang=\"hi\", <http://localhost:3000/tr/social>; rel=\"alternate\"; hreflang=\"tr\", <http://localhost:3000/nl/social>; rel=\"alternate\"; hreflang=\"nl\", <http://localhost:3000/sv/social>; rel=\"alternate\"; hreflang=\"sv\", <http://localhost:3000/no/social>; rel=\"alternate\"; hreflang=\"no\", <http://localhost:3000/da/social>; rel=\"alternate\"; hreflang=\"da\", <http://localhost:3000/fi/social>; rel=\"alternate\"; hreflang=\"fi\", <http://localhost:3000/pl/social>; rel=\"alternate\"; hreflang=\"pl\", <http://localhost:3000/cs/social>; rel=\"alternate\"; hreflang=\"cs\", <http://localhost:3000/hu/social>; rel=\"alternate\"; hreflang=\"hu\", <http://localhost:3000/ro/social>; rel=\"alternate\"; hreflang=\"ro\", <http://localhost:3000/bg/social>; rel=\"alternate\"; hreflang=\"bg\", <http://localhost:3000/hr/social>; rel=\"alternate\"; hreflang=\"hr\", <http://localhost:3000/sk/social>; rel=\"alternate\"; hreflang=\"sk\", <http://localhost:3000/sl/social>; rel=\"alternate\"; hreflang=\"sl\", <http://localhost:3000/et/social>; rel=\"alternate\"; hreflang=\"et\", <http://localhost:3000/lv/social>; rel=\"alternate\"; hreflang=\"lv\", <http://localhost:3000/lt/social>; rel=\"alternate\"; hreflang=\"lt\", <http://localhost:3000/mt/social>; rel=\"alternate\"; hreflang=\"mt\", <http://localhost:3000/social>; rel=\"alternate\"; hreflang=\"x-default\"",
+        "set-cookie": [
+          "NEXT_LOCALE=fr; Path=/; SameSite=lax"
+        ],
+        "x-app-name": "CulturaPulse",
+        "x-app-version": "2.0.0",
+        "x-dns-prefetch-control": "on",
+        "x-robots-tag": "index, follow",
+        "x-middleware-rewrite": "/fr/social",
+        "cache-control": "no-store, must-revalidate",
+        "etag": "\"4hwpdcg12b2zv\"",
+        "content-type": "text/html; charset=utf-8",
+        "content-length": "3883",
+        "vary": "Accept-Encoding",
+        "date": "Sat, 16 Aug 2025 13:02:52 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5"
+      },
+      "body": "<!DOCTYPE html><html><head><style data-next-hide-fouc=\"true\">body{display:none}</style><noscript data-next-hide-fouc=\"true\"><style>body{display:block}</style></noscript><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width\"/><meta name=\"next-head-count\" content=\"2\"/><noscript data-n-css=\"\"></noscript><script defer=\"\" nomodule=\"\" src=\"/_next/static/chunks/polyfills.js\"></script><script src=\"/_next/static/chunks/fallback/webpack.js\" defer=\"\"></script><script src=\"/_next/static/c",
+      "success": false
+    },
+    {
+      "path": "/ai-test",
+      "method": "GET",
+      "status": 307,
+      "headers": {
+        "x-frame-options": "DENY",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=()",
+        "location": "/fr/ai-test",
+        "set-cookie": [
+          "NEXT_LOCALE=fr; Path=/; SameSite=lax"
+        ],
+        "x-app-name": "CulturaPulse",
+        "x-app-version": "2.0.0",
+        "x-dns-prefetch-control": "on",
+        "x-robots-tag": "index, follow",
+        "date": "Sat, 16 Aug 2025 13:02:52 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5",
+        "transfer-encoding": "chunked"
+      },
+      "body": "/fr/ai-test",
+      "success": true
+    },
+    {
+      "path": "/api/social/posts",
+      "method": "GET",
+      "status": 500,
+      "headers": {
+        "x-frame-options": "DENY",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=()",
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-headers": "Content-Type, Authorization",
+        "cache-control": "no-store, must-revalidate",
+        "etag": "\"4hwpdcg12b2zv\"",
+        "content-type": "text/html; charset=utf-8",
+        "content-length": "3883",
+        "vary": "Accept-Encoding",
+        "date": "Sat, 16 Aug 2025 13:02:52 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5"
+      },
+      "body": "<!DOCTYPE html><html><head><style data-next-hide-fouc=\"true\">body{display:none}</style><noscript data-next-hide-fouc=\"true\"><style>body{display:block}</style></noscript><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width\"/><meta name=\"next-head-count\" content=\"2\"/><noscript data-n-css=\"\"></noscript><script defer=\"\" nomodule=\"\" src=\"/_next/static/chunks/polyfills.js\"></script><script src=\"/_next/static/chunks/fallback/webpack.js\" defer=\"\"></script><script src=\"/_next/static/c",
+      "success": false
+    },
+    {
+      "path": "/api/user/preferences",
+      "method": "GET",
+      "status": 500,
+      "headers": {
+        "x-frame-options": "DENY",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "permissions-policy": "camera=(), microphone=(), geolocation=()",
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "access-control-allow-headers": "Content-Type, Authorization",
+        "cache-control": "no-store, must-revalidate",
+        "etag": "\"4hwpdcg12b2zv\"",
+        "content-type": "text/html; charset=utf-8",
+        "content-length": "3883",
+        "vary": "Accept-Encoding",
+        "date": "Sat, 16 Aug 2025 13:02:52 GMT",
+        "connection": "keep-alive",
+        "keep-alive": "timeout=5"
+      },
+      "body": "<!DOCTYPE html><html><head><style data-next-hide-fouc=\"true\">body{display:none}</style><noscript data-next-hide-fouc=\"true\"><style>body{display:block}</style></noscript><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width\"/><meta name=\"next-head-count\" content=\"2\"/><noscript data-n-css=\"\"></noscript><script defer=\"\" nomodule=\"\" src=\"/_next/static/chunks/polyfills.js\"></script><script src=\"/_next/static/chunks/fallback/webpack.js\" defer=\"\"></script><script src=\"/_next/static/c",
+      "success": false
+    }
+  ]
+}
