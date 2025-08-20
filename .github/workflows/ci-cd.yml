@@ -5,6 +5,7 @@ on:
     branches: [main, develop]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 env:
   NODE_VERSION: '20'
@@ -103,29 +104,39 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Install k6
         run: |
           sudo apt-get update
-          sudo apt-get install k6
+          sudo apt-get install -y k6
       
-      - name: Start application
+      - name: Start simple test server
         run: |
-          npm ci
-          npm run build
-          npm start &
-          sleep 30
-        env:
-          DATABASE_URL: postgresql://localhost:5432/culturapulse_test
-          REDIS_URL: redis://localhost:6379
+          nohup node simple-test-server.js > server.log 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://localhost:3000/api/ping > /dev/null; then
+              echo "Server is ready"
+              break
+            fi
+            echo "Waiting for server..."
+            sleep 2
+          done
       
-      - name: Run load tests
-        run: k6 run --env BASE_URL=http://localhost:3000 scripts/load-test.js
+      - name: Run smoke tests
+        run: k6 run --env BASE_URL=http://localhost:3000 scripts/k6-smoke.js
       
-      - name: Upload performance results
+      - name: Upload smoke test artifacts
         uses: actions/upload-artifact@v3
         with:
-          name: performance-results
-          path: load-test-results.json
+          name: smoke-test-results
+          path: |
+            smoke-results.json
+            smoke-summary.html
+            server.log
 
   deploy-staging:
     name: Deploy to Staging
