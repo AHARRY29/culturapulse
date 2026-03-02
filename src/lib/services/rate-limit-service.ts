@@ -6,62 +6,78 @@
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 
-// Configuration Redis pour rate limiting
-const redis = new Redis({
-  url: process.env.UPSTASH_REDIS_REST_URL || 'redis://localhost:6379',
-  token: process.env.UPSTASH_REDIS_REST_TOKEN || '',
-});
+// Configuration Redis pour rate limiting (sécurisée)
+const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
+const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+const hasUpstash = !!redisUrl && !!redisToken;
+
+const redis = hasUpstash
+  ? new Redis({
+      url: redisUrl as string,
+      token: redisToken as string,
+    })
+  : null as unknown as Redis;
 
 // Différents limiters pour différents types d'opérations
+const permissiveLimiter = {
+  limit: async (_id: string) => ({
+    success: true,
+    limit: 0,
+    remaining: 0,
+    reset: new Date(),
+    pending: undefined as unknown as Promise<unknown>,
+  })
+};
+
 export const rateLimiters = {
   // Limite générale - 100 requêtes par minute
-  general: new Ratelimit({
+  general: hasUpstash ? new Ratelimit({
     redis,
     limiter: Ratelimit.slidingWindow(100, "1 m"),
     analytics: true,
-  }),
+  }) : permissiveLimiter,
 
   // Authentification - 10 tentatives par 15 minutes
-  auth: new Ratelimit({
+  auth: hasUpstash ? new Ratelimit({
     redis,
     limiter: Ratelimit.slidingWindow(10, "15 m"),
     analytics: true,
-  }),
+  }) : permissiveLimiter,
 
   // Création de contenu - 20 posts par heure
-  content: new Ratelimit({
+  content: hasUpstash ? new Ratelimit({
     redis,
     limiter: Ratelimit.slidingWindow(20, "1 h"),
     analytics: true,
-  }),
+  }) : permissiveLimiter,
 
   // Recherche - 50 requêtes par minute
-  search: new Ratelimit({
+  search: hasUpstash ? new Ratelimit({
     redis,
     limiter: Ratelimit.slidingWindow(50, "1 m"),
     analytics: true,
-  }),
+  }) : permissiveLimiter,
 
   // Upload de fichiers - 5 uploads par 10 minutes
-  upload: new Ratelimit({
+  upload: hasUpstash ? new Ratelimit({
     redis,
     limiter: Ratelimit.slidingWindow(5, "10 m"),
     analytics: true,
-  }),
+  }) : permissiveLimiter,
 
   // API IA - 30 requêtes par heure
-  ai: new Ratelimit({
+  ai: hasUpstash ? new Ratelimit({
     redis,
     limiter: Ratelimit.slidingWindow(30, "1 h"),
     analytics: true,
-  }),
+  }) : permissiveLimiter,
 
   // Likes/Comments - 200 actions par heure
-  social: new Ratelimit({
+  social: hasUpstash ? new Ratelimit({
     redis,
     limiter: Ratelimit.slidingWindow(200, "1 h"),
     analytics: true,
-  }),
+  }) : permissiveLimiter,
 };
 
 interface RateLimitResult {

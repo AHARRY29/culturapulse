@@ -95,7 +95,7 @@ function PlaylistCard({ playlist }: PlaylistCardProps) {
                 </div>
                 
                 {track.thumbnail ? (
-                  <Image
+                  <OptimizedImage
                     src={track.thumbnail}
                     alt={`Miniature de ${track.title}`}
                     width={40}

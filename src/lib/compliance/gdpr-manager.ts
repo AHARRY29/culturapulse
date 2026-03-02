@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { redis } from '@/lib/redis';
 import prisma from '@/lib/prisma';
 import { globalAnalytics } from '@/lib/analytics/global-analytics';

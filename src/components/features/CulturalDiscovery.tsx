@@ -5,15 +5,14 @@ import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  GlobeAltIcon, 
-  HeartIcon, 
-  ShareIcon,
-  PlayIcon,
-  SparklesIcon,
-  MapPinIcon,
-  UsersIcon
-} from '@heroicons/react/24/outline';
-import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
+  Globe, 
+  Heart, 
+  Share,
+  Play,
+  Sparkles,
+  MapPin,
+  Users
+} from 'lucide-react';
 
 interface CulturalContent {
   id: string;
@@ -175,10 +174,10 @@ export default function CulturalDiscovery({
   };
 
   const discoveryModes = [
-    { key: 'personalized', label: 'Pour vous', icon: SparklesIcon },
-    { key: 'nearby', label: 'Près de vous', icon: MapPinIcon },
-    { key: 'trending', label: 'Tendances', icon: UsersIcon },
-    { key: 'random', label: 'Découverte', icon: GlobeAltIcon }
+    { key: 'personalized', label: 'Pour vous', icon: Sparkles },
+    { key: 'nearby', label: 'Près de vous', icon: MapPin },
+    { key: 'trending', label: 'Tendances', icon: Users },
+    { key: 'random', label: 'Découverte', icon: Globe }
   ];
 
   if (isLoading) {
@@ -254,14 +253,14 @@ export default function CulturalDiscovery({
 
                 {/* Localisation */}
                 <div className="absolute top-3 right-3 flex items-center space-x-1 bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded-full">
-                  <MapPinIcon className="h-3 w-3" />
+                  <MapPin className="h-3 w-3" />
                   <span>{content.country}</span>
                 </div>
 
                 {/* Bouton play pour contenu audio/vidéo */}
                 {(content.audioUrl || content.videoUrl) && (
                   <button className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-30 hover:bg-opacity-50 transition-all duration-200">
-                    <PlayIcon className="h-12 w-12 text-white" />
+                    <Play className="h-12 w-12 text-white" />
                   </button>
                 )}
               </div>
@@ -296,9 +295,9 @@ export default function CulturalDiscovery({
                       className="flex items-center space-x-1 text-gray-600 dark:text-gray-400 hover:text-red-500 transition-colors"
                     >
                       {likedContent.has(content.id) ? (
-                        <HeartSolidIcon className="h-5 w-5 text-red-500" />
+                        <Heart className="h-5 w-5 text-red-500 fill-current" />
                       ) : (
-                        <HeartIcon className="h-5 w-5" />
+                        <Heart className="h-5 w-5" />
                       )}
                       <span className="text-sm">{content.likes}</span>
                     </button>
@@ -307,7 +306,7 @@ export default function CulturalDiscovery({
                       onClick={() => handleShare(content)}
                       className="text-gray-600 dark:text-gray-400 hover:text-purple-500 transition-colors"
                     >
-                      <ShareIcon className="h-5 w-5" />
+                      <Share className="h-5 w-5" />
                     </button>
                   </div>
 
@@ -365,7 +364,7 @@ export default function CulturalDiscovery({
                       {selectedContent.title}
                     </h2>
                     <div className="flex items-center space-x-2 text-gray-600 dark:text-gray-400">
-                      <MapPinIcon className="h-4 w-4" />
+                      <MapPin className="h-4 w-4" />
                       <span>{selectedContent.region}, {selectedContent.country}</span>
                     </div>
                   </div>
@@ -376,9 +375,9 @@ export default function CulturalDiscovery({
                       className="flex items-center space-x-1 px-3 py-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
                     >
                       {likedContent.has(selectedContent.id) ? (
-                        <HeartSolidIcon className="h-5 w-5 text-red-500" />
+                        <Heart className="h-5 w-5 text-red-500 fill-current" />
                       ) : (
-                        <HeartIcon className="h-5 w-5" />
+                        <Heart className="h-5 w-5" />
                       )}
                       <span>{selectedContent.likes}</span>
                     </button>
@@ -387,7 +386,7 @@ export default function CulturalDiscovery({
                       onClick={() => handleShare(selectedContent)}
                       className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
                     >
-                      <ShareIcon className="h-5 w-5" />
+                      <Share className="h-5 w-5" />
                     </button>
                   </div>
                 </div>

@@ -1,10 +1,12 @@
+// All locale pages are dynamic (session + i18n require request headers)
+export const dynamic = "force-dynamic";
+
 import React from 'react';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { SessionProvider } from 'next-auth/react';
 import { Metadata } from 'next';
-import { locales, type Locale, isRTL } from '@/lib/i18n/config';
+import { locales, type Locale, isRTL } from '@/i18n';
 import GlobalHeader from '@/components/layout/GlobalHeader';
 import SimpleProviders from '@/components/providers/SimpleProviders';
 import '@/styles/globals.css';

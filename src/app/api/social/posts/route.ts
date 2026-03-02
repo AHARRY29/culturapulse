@@ -1,177 +1,113 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
-import { getAuthOptions } from '@/lib/auth-helper';
+import { z } from 'zod';
+import type { Session } from 'next-auth';
 import prisma from '@/lib/prisma';
-import { withErrorHandler, createApiError } from '@/lib/api-middleware';
-import { PaginationParamsSchema, CreatePostSchema } from '@/lib/validations/schema';
+import { authOptions } from '@/lib/auth';
 
-// GET - Récupérer tous les posts (avec pagination)
-export const GET = withErrorHandler(async (request: Request) => {
-  const session = await getServerSession(getAuthOptions());
-  const userId = session?.user?.id;
-  
-  // Valider et parser les paramètres de pagination
-  const { searchParams } = new URL(request.url);
-  const validatedParams = PaginationParamsSchema.parse({
-    page: searchParams.get('page'),
-    limit: searchParams.get('limit')
-  });
-  
-  const { page, limit } = validatedParams;
-  const skip = (page - 1) * limit;
+const PAGE_SIZE = 10;
 
+// ── GET /api/social/posts ─────────────────────────────────────────────────────
+export async function GET(request: NextRequest) {
   try {
-    // Récupérer les posts paginés
-    const posts = await prisma.feedPost.findMany({
-      skip,
-      take: limit,
-      orderBy: {
-        createdAt: 'desc'
+    const { searchParams } = new URL(request.url);
+    const page = Math.max(1, parseInt(searchParams.get('page') ?? '1', 10));
+    const limit = Math.min(50, parseInt(searchParams.get('limit') ?? String(PAGE_SIZE), 10));
+    const type = searchParams.get('type'); // Playlist | Look | UGC
+
+    const skip = (page - 1) * limit;
+
+    const where = type ? { type } : {};
+
+    const [posts, total] = await Promise.all([
+      prisma.feedPost.findMany({
+        where,
+        include: {
+          author: {
+            select: {
+              id: true,
+              name: true,
+              image: true,
+              location: true,
+              subscriptionTier: true,
+            },
+          },
+          likes: { select: { userId: true } },
+          _count: { select: { comments: true, likes: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: limit,
+      }),
+      prisma.feedPost.count({ where }),
+    ]);
+
+    return NextResponse.json(
+      {
+        posts,
+        total,
+        page,
+        pageSize: limit,
+        hasMore: skip + posts.length < total,
+        success: true,
+      },
+      {
+        status: 200,
+        headers: { 'Cache-Control': 's-maxage=30, stale-while-revalidate=60' },
+      }
+    );
+  } catch (error) {
+    console.error('[GET /api/social/posts]', error);
+    return NextResponse.json({ error: 'Erreur serveur', success: false }, { status: 500 });
+  }
+}
+
+// ── POST /api/social/posts ────────────────────────────────────────────────────
+const createPostSchema = z.object({
+  content: z.string().min(1).max(2000),
+  type: z.enum(['Playlist', 'Look', 'UGC']).default('UGC'),
+  attachedData: z.record(z.unknown()).optional(),
+  tags: z.array(z.string().max(50)).max(10).optional(),
+});
+
+export async function POST(request: NextRequest) {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const session = await getServerSession(authOptions as any) as Session | null;
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: 'Non authentifié' }, { status: 401 });
+    }
+
+    const body = await request.json();
+    const parsed = createPostSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: 'Données invalides', details: parsed.error.flatten() },
+        { status: 400 }
+      );
+    }
+
+    const { content, type, attachedData } = parsed.data;
+
+    const post = await prisma.feedPost.create({
+      data: {
+        content,
+        type,
+        attachedData: attachedData ? JSON.stringify(attachedData) : null,
+        authorId: session.user.id,
       },
       include: {
         author: {
-          select: {
-            id: true,
-            name: true,
-            image: true
-          }
+          select: { id: true, name: true, image: true },
         },
-        comments: {
-          include: {
-            user: {
-              select: {
-                id: true,
-                name: true,
-                image: true
-              }
-            }
-          },
-          orderBy: {
-            createdAt: 'desc'
-          },
-          take: 3 // Limiter aux 3 commentaires les plus récents
-        },
-        likes: {
-          where: userId ? { userId } : undefined,
-          take: userId ? 1 : 0 // Juste pour vérifier si l'utilisateur a aimé ce post
-        },
-        _count: {
-          select: {
-            comments: true,
-            likes: true
-          }
-        }
-      }
+        _count: { select: { comments: true, likes: true } },
+      },
     });
 
-    // Formater les posts pour l'API
-    const formattedPosts = posts.map(post => ({
-      id: post.id,
-      content: post.content,
-      type: post.type,
-      attachedData: post.attachedData,
-      createdAt: post.createdAt,
-      updatedAt: post.updatedAt,
-      author: post.author,
-      isLiked: post.likes.length > 0,
-      likesCount: post._count.likes,
-      commentsCount: post._count.comments,
-      comments: post.comments.map(comment => ({
-        id: comment.id,
-        content: comment.content,
-        createdAt: comment.createdAt,
-        user: comment.user
-      }))
-    }));
-
-    // Compter le nombre total de posts pour la pagination
-    const totalCount = await prisma.feedPost.count();
-    const totalPages = Math.ceil(totalCount / limit);
-
-    return NextResponse.json({
-      posts: formattedPosts,
-      pagination: {
-        currentPage: page,
-        totalPages,
-        totalItems: totalCount,
-        hasMore: page < totalPages
-      }
-    });
-  } catch (error: any) {
-    console.error('Erreur lors de la récupération des posts:', error);
-    return NextResponse.json(
-      { error: error.message || 'Erreur serveur' },
-      { status: 500 }
-    );
+    return NextResponse.json({ post, success: true }, { status: 201 });
+  } catch (error) {
+    console.error('[POST /api/social/posts]', error);
+    return NextResponse.json({ error: 'Erreur serveur', success: false }, { status: 500 });
   }
-});
-
-// POST - Créer un nouveau post
-export const POST = withErrorHandler(async (request: Request) => {
-  const session = await getServerSession(getAuthOptions());
-  const userId = session?.user?.id;
-  
-  if (!userId) {
-    throw createApiError('UNAUTHORIZED', 'Non authentifié');
-  }
-  
-  // Récupérer et valider les données du post
-  const body = await request.json();
-  const validatedData = CreatePostSchema.parse(body);
-  const { content, type, attachedDataId } = validatedData;
-  
-  let attachedData = null;
-  
-  // Gérer les données attachées en fonction du type
-  if (attachedDataId) {
-    if (type === 'Playlist') {
-      const playlist = await prisma.playlistCache.findUnique({
-        where: { id: attachedDataId }
-      });
-      attachedData = playlist ? JSON.stringify(playlist) : null;
-    } else if (type === 'Look') {
-      const look = await prisma.lookCache.findUnique({
-        where: { id: attachedDataId }
-      });
-      attachedData = look ? JSON.stringify(look) : null;
-    }
-  }
-  
-  // Créer le post
-  const newPost = await prisma.feedPost.create({
-    data: {
-      content,
-      type: type || 'UGC', // User Generated Content par défaut
-      attachedData,
-      authorId: userId
-    },
-    include: {
-      author: {
-        select: {
-          id: true,
-          name: true,
-          image: true
-        }
-      }
-    }
-  });
-  
-  // Formater la réponse
-  const formattedPost = {
-    id: newPost.id,
-    content: newPost.content,
-    type: newPost.type,
-    attachedData: newPost.attachedData,
-    createdAt: newPost.createdAt,
-    updatedAt: newPost.updatedAt,
-    author: newPost.author,
-    likesCount: 0,
-    commentsCount: 0,
-    isLiked: false,
-    comments: []
-  };
-  
-  return NextResponse.json({
-    post: formattedPost
-  }, { status: 201 });
-});
+}

@@ -1,6 +1,6 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
-import { locales, defaultLocale, getLocaleFromHeaders } from './lib/i18n/config';
+import { locales, defaultLocale } from './i18n';
 
 // Configuration du middleware i18n
 const intlMiddleware = createMiddleware({
@@ -27,8 +27,15 @@ export default async function middleware(request: NextRequest) {
 
   // Détection intelligente de la langue
   if (pathname === '/') {
-    const acceptLanguage = request.headers.get('accept-language');
-    const detectedLocale = getLocaleFromHeaders(acceptLanguage);
+    const acceptLanguage = request.headers.get('accept-language') || '';
+    let detectedLocale = defaultLocale;
+    
+    // Simple locale detection based on accept-language
+    if (acceptLanguage.includes('en')) {
+      detectedLocale = 'en';
+    } else if (acceptLanguage.includes('fr')) {
+      detectedLocale = 'fr';
+    }
     
     // Rediriger vers la langue détectée
     return NextResponse.redirect(

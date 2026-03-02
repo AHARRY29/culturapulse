@@ -2,7 +2,7 @@ import React from 'react';
 import { redirect } from 'next/navigation';
 import { getServerSession } from 'next-auth';
 import { getTranslations } from 'next-intl/server';
-import { getAuthOptions } from '@/lib/auth-helper';
+import { authOptions } from '@/lib/auth';
 import SocialFeedClient from '@/components/social/SocialFeedClient';
 import { Metadata } from 'next';
 
@@ -30,7 +30,7 @@ export async function generateMetadata({
 
 export default async function SocialPage({ params: { locale } }: SocialPageProps) {
   // Vérifier l'authentification
-  const session = await getServerSession(getAuthOptions());
+  const session = await getServerSession(authOptions);
   
   if (!session) {
     redirect(`/${locale}/auth/login`);

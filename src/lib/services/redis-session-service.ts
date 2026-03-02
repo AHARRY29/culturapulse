@@ -44,7 +44,6 @@ class RedisSessionService {
       
       if (redisUrl) {
         this.redis = new Redis(redisUrl, {
-          retryDelayOnFailover: 100,
           enableReadyCheck: false,
           maxRetriesPerRequest: 3,
           lazyConnect: true

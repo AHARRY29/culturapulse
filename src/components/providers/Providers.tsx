@@ -5,93 +5,81 @@ import { SessionProvider } from 'next-auth/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { ThemeProvider } from 'next-themes';
-import { Toaster } from 'react-hot-toast';
+import { Toaster } from 'sonner';
 import SimpleAnalyticsProvider from './SimpleAnalyticsProvider';
-import { PerformanceProvider } from './PerformanceProvider';
 
-// Configuration React Query optimisée
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 5 * 60 * 1000, // 5 minutes
-      gcTime: 10 * 60 * 1000, // 10 minutes (anciennement cacheTime)
-      retry: (failureCount, error: any) => {
-        // Ne pas retry sur les erreurs 4xx
-        if (error?.status >= 400 && error?.status < 500) {
-          return false;
-        }
-        return failureCount < 3;
+// React Query client avec config optimisée pour CulturaPulse
+function makeQueryClient() {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        // Les données restent fraîches 30s avant d'être refetchées
+        staleTime: 30 * 1000,
+        // Cache conservé 5min après la dernière utilisation du composant
+        gcTime: 5 * 60 * 1000,
+        // 1 retry en cas d'erreur réseau
+        retry: 1,
+        // Pas de refetch sur focus fenêtre (évite les requêtes parasites)
+        refetchOnWindowFocus: false,
       },
-      refetchOnWindowFocus: false,
-      refetchOnReconnect: 'always'
+      mutations: {
+        retry: 0,
+      },
     },
-    mutations: {
-      retry: 1,
-      onError: (error) => {
-        console.error('Mutation error:', error);
-      }
-    }
+  });
+}
+
+// Singleton côté client pour éviter de créer un nouveau client à chaque render
+let browserQueryClient: QueryClient | undefined;
+
+function getQueryClient() {
+  if (typeof window === 'undefined') {
+    // Serveur : nouveau client à chaque request
+    return makeQueryClient();
   }
-});
+  browserQueryClient ??= makeQueryClient();
+  return browserQueryClient;
+}
 
 interface ProvidersProps {
   children: React.ReactNode;
 }
 
 export function Providers({ children }: ProvidersProps) {
+  const queryClient = getQueryClient();
+
   return (
-    <SessionProvider
-      // Optimisation des sessions
-      refetchInterval={5 * 60} // 5 minutes
-      refetchOnWindowFocus={true}
-    >
-      <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={queryClient}>
+      <SessionProvider refetchInterval={5 * 60} refetchOnWindowFocus={false}>
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem={true}
-          disableTransitionOnChange={false}
+          defaultTheme="dark"
+          enableSystem
+          disableTransitionOnChange
         >
-          <AnalyticsProvider>
-            <PerformanceProvider>
-              {children}
-              
-              {/* Toast notifications */}
-              <Toaster
-                position="top-right"
-                toastOptions={{
-                  duration: 4000,
-                  style: {
-                    background: 'var(--toast-bg)',
-                    color: 'var(--toast-color)',
-                    border: '1px solid var(--toast-border)'
-                  },
-                  success: {
-                    iconTheme: {
-                      primary: '#10b981',
-                      secondary: '#ffffff'
-                    }
-                  },
-                  error: {
-                    iconTheme: {
-                      primary: '#ef4444',
-                      secondary: '#ffffff'
-                    }
-                  }
-                }}
-              />
-            </PerformanceProvider>
-          </AnalyticsProvider>
+          <SimpleAnalyticsProvider>
+            {children}
+
+            {/* Sonner — toasts modernes avec actions et promesses */}
+            <Toaster
+              position="top-right"
+              richColors
+              closeButton
+              duration={4000}
+              toastOptions={{
+                classNames: {
+                  toast: 'font-sans text-sm',
+                },
+              }}
+            />
+          </SimpleAnalyticsProvider>
         </ThemeProvider>
-        
-        {/* React Query DevTools en développement uniquement */}
-        {process.env.NODE_ENV === 'development' && (
-          <ReactQueryDevtools
-            initialIsOpen={false}
-            position="bottom-right"
-          />
-        )}
-      </QueryClientProvider>
-    </SessionProvider>
+      </SessionProvider>
+
+      {/* DevTools React Query uniquement en développement */}
+      {process.env.NODE_ENV === 'development' && (
+        <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-right" />
+      )}
+    </QueryClientProvider>
   );
 }

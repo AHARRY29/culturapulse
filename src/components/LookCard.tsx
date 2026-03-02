@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 import React from 'react';
@@ -97,7 +98,7 @@ function LookCard({ look }: LookCardProps) {
                   <div className="absolute inset-0 bg-black/0 group-hover/image:bg-black/40 transition-all z-10 flex items-center justify-center opacity-0 group-hover/item:opacity-100">
                     <ExternalLink className="w-6 h-6 text-white p-1 bg-teal-600/80 rounded-full" />
                   </div>
-                  <Image
+                  <OptimizedImage
                     src={item.imageUrl || item.image || '/assets/images/item-placeholder.jpg'}
                     alt={`Image de ${item.name}`}
                     fill

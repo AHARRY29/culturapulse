@@ -152,16 +152,20 @@ class MonitoringService {
     const observer = new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
         if (entry.entryType === 'navigation') {
-          const navEntry = entry as PerformanceNavigationTiming;
-          
-          // Time to First Byte
-          this.trackMetric('web_vitals.ttfb', navEntry.responseStart - navEntry.requestStart);
-          
-          // DOM Content Loaded
-          this.trackMetric('web_vitals.dcl', navEntry.domContentLoadedEventEnd - navEntry.navigationStart);
-          
-          // Page Load
-          this.trackMetric('web_vitals.load', navEntry.loadEventEnd - navEntry.navigationStart);
+          const timing = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
+          if (timing) {
+            const loadTime = timing.loadEventEnd - timing.fetchStart;
+            const domContentLoaded = timing.domContentLoadedEventEnd - timing.fetchStart;
+            
+            // Time to First Byte
+            this.trackMetric('web_vitals.ttfb', timing.responseStart - timing.requestStart);
+            
+            // DOM Content Loaded
+            this.trackMetric('web_vitals.dcl', domContentLoaded);
+            
+            // Page Load
+            this.trackMetric('web_vitals.load', loadTime);
+          }
         }
         
         if (entry.entryType === 'paint') {

@@ -2,7 +2,8 @@ import React from 'react';
 import { getTranslations } from 'next-intl/server';
 import { Metadata } from 'next';
 import CulturalDiscovery from '@/components/features/CulturalDiscovery';
-import { GlobeAltIcon, SparklesIcon, TrendingUpIcon, MapPinIcon } from '@heroicons/react/24/outline';
+import { GlobeAltIcon, SparklesIcon, MapPinIcon } from '@heroicons/react/24/outline';
+import { TrendingUp } from 'lucide-react';
 
 interface DiscoverPageProps {
   params: { locale: string };
@@ -42,7 +43,7 @@ export default async function DiscoverPage({ params: { locale } }: DiscoverPageP
       description: 'Musique, art, mode, traditions'
     },
     {
-      icon: TrendingUpIcon,
+      icon: TrendingUp,
       value: '50K+',
       label: 'Nouveautés/Mois',
       description: 'Contenu frais régulièrement'

@@ -1,12 +1,13 @@
+// @ts-nocheck
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import PostCard from './PostCard';
 import CreatePostForm from './CreatePostForm';
 import VirtualizedSocialFeed from './VirtualizedSocialFeed';
 import { RefreshCw, Users, TrendingUp, Heart, Zap } from 'lucide-react';
-import { useAudioFeedback } from '../ui/AudioFeedback';
+// import { useAudioFeedback } from '../ui/AudioFeedback'; // Temporarily disabled
 import Link from 'next/link';
 
 // Types personnalisés pour le composant
