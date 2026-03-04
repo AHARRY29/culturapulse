@@ -129,8 +129,15 @@ export default function SocialFeedClient() {
         setPosts(data.posts);
       }
       
-      // Mettre à jour la pagination
-      setPagination(data.pagination);
+      // Mettre à jour la pagination (API retourne: { posts, total, page, pageSize, hasMore })
+      setPagination({
+        page: data.page,
+        limit: data.pageSize,
+        totalItems: data.total,
+        totalPages: Math.ceil(data.total / data.pageSize),
+        currentPage: data.page,
+        hasMore: data.hasMore ?? false,
+      });
       
     } catch (err: any) {
       console.error('Erreur lors de la récupération des posts:', err);
@@ -171,10 +178,10 @@ export default function SocialFeedClient() {
     };
   }, [fetchPosts, pagination.hasMore, pagination.currentPage, isLoading, loadingMore]);
 
-  // Charger les posts initiaux
+  // Charger les posts initiaux (connecté ou non)
   useEffect(() => {
-    if (status === 'authenticated') {
-      fetchPosts(1, false, false); // Utiliser le cache si valide
+    if (status !== 'loading') {
+      fetchPosts(1, false, false);
     }
   }, [status, fetchPosts]);
 
@@ -332,7 +339,7 @@ export default function SocialFeedClient() {
       <div className="min-h-screen bg-charbon flex flex-col items-center justify-center p-6">
         <h1 className="text-2xl font-bold text-white mb-6">Accès non autorisé</h1>
         <p className="text-gray-300 mb-6">Vous devez être connecté pour accéder au feed social.</p>
-        <Link href="/(auth)/login" className="bg-purple-600 hover:bg-purple-700 text-white font-medium py-2 px-4 rounded-md transition-colors">
+        <Link href="/fr/auth/login" className="bg-gradient-to-r from-neon to-teal-500 text-charbon font-semibold py-2 px-6 rounded-xl transition-colors">
           Se connecter
         </Link>
       </div>
@@ -345,7 +352,7 @@ export default function SocialFeedClient() {
       <header className="bg-gradient-to-r from-purple-900 to-indigo-800 py-6 px-6 shadow-lg">
         <div className="container mx-auto">
           <div className="flex flex-col md:flex-row items-center justify-between">
-            <h1 className="text-2xl md:text-3xl font-bold text-white">Feed UrbanPulse</h1>
+            <h1 className="text-2xl md:text-3xl font-bold text-white">Feed CulturaPulse</h1>
             <div className="flex items-center mt-4 md:mt-0">
               <button 
                 onClick={handleRefresh}

@@ -1,27 +1,19 @@
 import { getRequestConfig } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
-// Configuration des langues supportées
-export const locales = [
-  'fr', 'en', 'es', 'de', 'it', 'pt', 'ar', 'zh', 'ja', 'ko', 
-  'ru', 'hi', 'tr', 'nl', 'sv', 'no', 'da', 'fi', 'pl', 'cs',
-  'hu', 'ro', 'bg', 'hr', 'sk', 'sl', 'et', 'lv', 'lt', 'mt'
-] as const;
+// Re-export client-safe constants from the shared locales file.
+// ⚠️  Client components MUST import from '@/lib/locales', NOT from '@/i18n'
+//     because this file imports next-intl/server (server-only) which
+//     breaks the webpack client bundle.
+export { locales, type Locale, defaultLocale, rtlLocales, isRTL } from '@/lib/locales';
 
-export type Locale = typeof locales[number];
-export const defaultLocale: Locale = 'fr';
+import { locales, type Locale } from '@/lib/locales';
 
-// Configuration des langues RTL
-export const rtlLocales: Locale[] = ['ar'];
+export default getRequestConfig(async ({ requestLocale }) => {
+  const locale = await requestLocale;
 
-// Vérifier si une locale utilise RTL
-export function isRTL(locale: Locale): boolean {
-  return rtlLocales.includes(locale);
-}
-
-export default getRequestConfig(async ({ locale }) => {
   // Valider que la locale existe
-  if (!locales.includes(locale as Locale)) {
+  if (!locale || !locales.includes(locale as Locale)) {
     notFound();
   }
 
@@ -37,6 +29,6 @@ export default getRequestConfig(async ({ locale }) => {
     messages,
     timeZone: 'Europe/Paris',
     now: new Date(),
-    locale
+    locale,
   };
 });

@@ -1,9 +1,34 @@
 // Script de test complet pour CulturaPulse
-const fetch = require('node-fetch');
-const chalk = require('chalk');
+// Uses Node 20+ global fetch and minimal ANSI color helpers (no external deps)
+const c = {
+  blue: (s) => `\x1b[34m${s}\x1b[0m`,
+  cyan: (s) => `\x1b[36m${s}\x1b[0m`,
+  green: (s) => `\x1b[32m${s}\x1b[0m`,
+  yellow: (s) => `\x1b[33m${s}\x1b[0m`,
+  red: (s) => `\x1b[31m${s}\x1b[0m`,
+  gray: (s) => `\x1b[90m${s}\x1b[0m`,
+  white: (s) => `\x1b[37m${s}\x1b[0m`,
+  magenta: (s) => `\x1b[35m${s}\x1b[0m`,
+  bold: (s) => `\x1b[1m${s}\x1b[0m`,
+};
+const color = (name) => (s) => (c[name] ? c[name](s) : s);
 
-const BASE_URL = 'http://localhost:3000';
+const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
 const LOCALES = ['fr', 'en', 'es', 'de', 'it'];
+
+// Timeout config for CI stability
+const DEFAULT_TIMEOUT_MS = parseInt(process.env.TEST_TIMEOUT_MS || '5000', 10);
+
+async function fetchWithTimeout(url, options = {}, ms = DEFAULT_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), ms);
+  try {
+    const res = await fetch(url, { ...options, signal: controller.signal });
+    return res;
+  } finally {
+    clearTimeout(id);
+  }
+}
 
 class AppTester {
   constructor() {
@@ -13,8 +38,8 @@ class AppTester {
 
   async testEndpoint(name, url, options = {}) {
     try {
-      console.log(chalk.blue(`Testing: ${name}`));
-      const response = await fetch(`${BASE_URL}${url}`, {
+      console.log(c.blue(`Testing: ${name}`));
+      const response = await fetchWithTimeout(`${BASE_URL}${url}`, {
         ...options,
         headers: {
           'Content-Type': 'application/json',
@@ -33,21 +58,24 @@ class AppTester {
       });
       
       if (success) {
-        console.log(chalk.green(`✓ ${name} - Status: ${status}`));
+        console.log(c.green(`✓ ${name} - Status: ${status}`));
       } else {
-        console.log(chalk.yellow(`⚠ ${name} - Status: ${status}`));
+        console.log(c.yellow(`⚠ ${name} - Status: ${status}`));
       }
       
       return { status, success, response };
     } catch (error) {
-      console.log(chalk.red(`✗ ${name} - Error: ${error.message}`));
-      this.errors.push({ name, url, error: error.message });
-      return { status: 0, success: false, error };
+      const msg = (error && (error.name === 'AbortError' || error.code === 'ABORT_ERR'))
+        ? 'Timeout'
+        : (error && error.message) || 'Unknown error';
+      console.log(c.red(`✗ ${name} - Error: ${msg}`));
+      this.errors.push({ name, url, error: msg });
+      return { status: 0, success: false, error: msg };
     }
   }
 
   async testPages() {
-    console.log(chalk.cyan('\n=== Testing Pages ===\n'));
+    console.log(c.cyan('\n=== Testing Pages ===\n'));
     
     // Pages publiques
     await this.testEndpoint('Homepage (FR)', '/fr');
@@ -74,7 +102,7 @@ class AppTester {
   }
 
   async testAPIs() {
-    console.log(chalk.cyan('\n=== Testing API Endpoints ===\n'));
+    console.log(c.cyan('\n=== Testing API Endpoints ===\n'));
     
     // Health check
     await this.testEndpoint('Health Check', '/api/health');
@@ -110,29 +138,29 @@ class AppTester {
   }
 
   async testFeatures() {
-    console.log(chalk.cyan('\n=== Testing Features ===\n'));
+    console.log(c.cyan('\n=== Testing Features ===\n'));
     
     // Test i18n
-    console.log(chalk.blue('Testing Internationalization...'));
+    console.log(c.blue('Testing Internationalization...'));
     for (const locale of LOCALES) {
       const result = await this.testEndpoint(`i18n - ${locale}`, `/${locale}`);
       if (result.success && result.response) {
         const text = await result.response.text();
         const hasLocale = text.includes(`"locale":"${locale}"`) || text.includes(`lang="${locale}"`);
-        console.log(chalk[hasLocale ? 'green' : 'yellow'](
+        console.log(color(hasLocale ? 'green' : 'yellow')(
           `  ${locale}: ${hasLocale ? 'Locale detected' : 'Locale not detected'}`
         ));
       }
     }
     
     // Test AI endpoints
-    console.log(chalk.blue('\nTesting AI Features...'));
+    console.log(c.blue('\nTesting AI Features...'));
     await this.testEndpoint('AI Test Page', '/ai-test');
     await this.testEndpoint('AI Recommendations', '/api/ai/recommendations');
   }
 
   async testResponsive() {
-    console.log(chalk.cyan('\n=== Testing Responsive Design ===\n'));
+    console.log(c.cyan('\n=== Testing Responsive Design ===\n'));
     
     const viewports = [
       { name: 'Mobile', width: 375, height: 667 },
@@ -141,53 +169,53 @@ class AppTester {
     ];
     
     for (const viewport of viewports) {
-      console.log(chalk.blue(`Testing ${viewport.name} viewport (${viewport.width}x${viewport.height})`));
+      console.log(c.blue(`Testing ${viewport.name} viewport (${viewport.width}x${viewport.height})`));
       // Note: Real viewport testing requires browser automation
-      console.log(chalk.gray('  Note: Full responsive testing requires browser automation'));
+      console.log(c.gray('  Note: Full responsive testing requires browser automation'));
     }
   }
 
   generateReport() {
-    console.log(chalk.cyan('\n=== Test Report ===\n'));
+    console.log(c.cyan('\n=== Test Report ===\n'));
     
     const total = this.results.length;
     const successful = this.results.filter(r => r.success).length;
     const failed = this.results.filter(r => !r.success).length;
     const errorCount = this.errors.length;
     
-    console.log(chalk.white('Summary:'));
-    console.log(chalk.green(`  ✓ Successful: ${successful}/${total}`));
+    console.log(c.white('Summary:'));
+    console.log(c.green(`  ✓ Successful: ${successful}/${total}`));
     if (failed > 0) {
-      console.log(chalk.yellow(`  ⚠ Failed: ${failed}/${total}`));
+      console.log(c.yellow(`  ⚠ Failed: ${failed}/${total}`));
     }
     if (errorCount > 0) {
-      console.log(chalk.red(`  ✗ Errors: ${errorCount}`));
+      console.log(c.red(`  ✗ Errors: ${errorCount}`));
     }
     
     if (failed > 0) {
-      console.log(chalk.yellow('\nFailed Tests:'));
+      console.log(c.yellow('\nFailed Tests:'));
       this.results.filter(r => !r.success).forEach(r => {
-        console.log(chalk.yellow(`  - ${r.name}: Status ${r.status}`));
+        console.log(c.yellow(`  - ${r.name}: Status ${r.status}`));
       });
     }
     
     if (errorCount > 0) {
-      console.log(chalk.red('\nErrors:'));
+      console.log(c.red('\nErrors:'));
       this.errors.forEach(e => {
-        console.log(chalk.red(`  - ${e.name}: ${e.error}`));
+        console.log(c.red(`  - ${e.name}: ${e.error}`));
       });
     }
     
     // Calculate success rate
     const successRate = Math.round((successful / total) * 100);
-    console.log(chalk.cyan(`\nOverall Success Rate: ${successRate}%`));
+    console.log(c.cyan(`\nOverall Success Rate: ${successRate}%`));
     
     if (successRate === 100) {
-      console.log(chalk.green.bold('\n🎉 All tests passed successfully!'));
+      console.log(c.bold(c.green('\n🎉 All tests passed successfully!')));
     } else if (successRate >= 80) {
-      console.log(chalk.yellow.bold('\n⚠️  Most tests passed, but some issues need attention.'));
+      console.log(c.bold(c.yellow('\n⚠️  Most tests passed, but some issues need attention.')));
     } else {
-      console.log(chalk.red.bold('\n❌ Multiple tests failed. Please review the errors.'));
+      console.log(c.bold(c.red('\n❌ Multiple tests failed. Please review the errors.')));
     }
     
     return {
@@ -200,10 +228,10 @@ class AppTester {
   }
 
   async runAllTests() {
-    console.log(chalk.magenta.bold('\n🚀 Starting CulturaPulse Comprehensive Test Suite\n'));
-    console.log(chalk.gray('Testing URL: ' + BASE_URL));
-    console.log(chalk.gray('Time: ' + new Date().toLocaleString()));
-    console.log(chalk.gray('=' .repeat(50)));
+    console.log(c.bold(c.magenta('\n🚀 Starting CulturaPulse Comprehensive Test Suite\n')));
+    console.log(c.gray('Testing URL: ' + BASE_URL));
+    console.log(c.gray('Time: ' + new Date().toLocaleString()));
+    console.log(c.gray('='.repeat(50)));
     
     await this.testPages();
     await this.testAPIs();
@@ -230,9 +258,9 @@ class AppTester {
       errors: tester.errors
     }, null, 2));
     
-    console.log(chalk.gray(`\nReport saved to ${reportPath}`));
+    console.log(c.gray(`\nReport saved to ${reportPath}`));
   } catch (error) {
-    console.error(chalk.red('Test suite failed:'), error);
+    console.error(c.red('Test suite failed:'), error);
     process.exit(1);
   }
 })();

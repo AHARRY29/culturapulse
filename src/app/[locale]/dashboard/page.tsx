@@ -1,59 +1,87 @@
-import Link from 'next/link';
-import { Music, Shirt, Users, Zap, ArrowLeft } from 'lucide-react';
-import { Metadata } from 'next';
 import { getServerSession } from 'next-auth';
-import { getTranslations } from 'next-intl/server';
+import { authOptions } from '@/lib/auth-helper';
 import { redirect } from 'next/navigation';
-import { authOptions } from '@/lib/auth';
+import prisma from '@/lib/prisma';
 import DashboardClient from '@/components/dashboard/DashboardClient';
+import type { Metadata } from 'next';
 
-interface DashboardPageProps {
+export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Dashboard | CulturaPulse',
+  robots: { index: false, follow: false },
+};
+
+interface Props {
   params: { locale: string };
 }
 
-export async function generateMetadata({
-  params: { locale }
-}: {
-  params: { locale: string };
-}): Promise<Metadata> {
-  const t = await getTranslations({ locale, namespace: 'navigation' });
-  
-  return {
-    title: `${t('dashboard')} | CulturaPulse`,
-    description: 'Votre tableau de bord personnel CulturaPulse avec recommandations culturelles personnalisées.',
-    robots: {
-      index: false, // Dashboard privé
-      follow: false
-    }
-  };
-}
+export default async function DashboardPage({ params: { locale } }: Props) {
+  const session = await getServerSession(authOptions as any) as any;
 
-export default async function DashboardPage({ params: { locale } }: DashboardPageProps) {
-  // Vérifier l'authentification
-  const session = await getServerSession(authOptions);
-  
-  if (!session) {
+  if (!session?.user?.id) {
     redirect(`/${locale}/auth/login`);
   }
 
-  const t = await getTranslations({ locale });
+  // Fetch user stats from DB
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: {
+      name: true,
+      image: true,
+      bio: true,
+      followersCount: true,
+      followingCount: true,
+      musicGenres: true,
+      fashionStyles: true,
+      _count: { select: { feedPosts: true } },
+    },
+  });
+
+  const recentPosts = await prisma.feedPost.findMany({
+    orderBy: { createdAt: 'desc' },
+    take: 3,
+    include: { author: { select: { name: true, image: true } } },
+  }) as any[];
+
+  const upcomingEvents = await prisma.event.findMany({
+    where: { date: { gte: new Date() } },
+    orderBy: { date: 'asc' },
+    take: 3,
+  });
+
+  const musicGenres = user?.musicGenres ? JSON.parse(user.musicGenres) : ['hip-hop', 'jazz', 'afrobeats'];
+  const fashionStyles = user?.fashionStyles ? JSON.parse(user.fashionStyles) : ['streetwear'];
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header du dashboard */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-            {t('navigation.dashboard')}
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400 mt-2">
-            Bienvenue, {session.user?.name || 'Utilisateur'} ! Découvrez vos recommandations culturelles personnalisées.
-          </p>
-        </div>
-
-        {/* Contenu du dashboard */}
-        <DashboardClient />
-      </div>
-    </div>
+    <DashboardClient
+      locale={locale}
+      userName={user?.name || session.user?.name || 'Utilisateur'}
+      userImage={user?.image || session.user?.image || null}
+      stats={{
+        followers: user?.followersCount ?? 0,
+        following: user?.followingCount ?? 0,
+        posts: user?._count?.feedPosts ?? 0,
+      }}
+      musicGenres={musicGenres}
+      fashionStyles={fashionStyles}
+      recentPosts={recentPosts.map(p => ({
+        id: p.id,
+        content: p.content,
+        type: p.type,
+        likesCount: p.likesCount,
+        commentsCount: p.commentsCount,
+        createdAt: p.createdAt.toISOString(),
+        author: { name: p.author?.name, image: p.author?.image },
+      }))}
+      upcomingEvents={upcomingEvents.map(e => ({
+        id: e.id,
+        title: e.title,
+        date: (e.date as Date).toISOString(),
+        location: e.location,
+        category: e.category,
+        price: e.price,
+      }))}
+    />
   );
 }

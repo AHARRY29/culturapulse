@@ -30,10 +30,11 @@ export async function GET(request: NextRequest) {
     }
 
     if (query) {
+      // SQLite ne supporte pas mode: 'insensitive' — contains est case-insensitive par défaut sur SQLite
       where.OR = [
-        { title: { contains: query, mode: 'insensitive' } },
-        { description: { contains: query, mode: 'insensitive' } },
-        { location: { contains: query, mode: 'insensitive' } },
+        { title: { contains: query } },
+        { description: { contains: query } },
+        { location: { contains: query } },
       ];
     }
 
