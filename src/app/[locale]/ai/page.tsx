@@ -2,51 +2,40 @@
 
 import React, { useState } from 'react';
 import { useParams } from 'next/navigation';
+import { experimental_useObject as useObject } from '@ai-sdk/react';
 import {
   Music, Shirt, Globe, Sparkles, Loader2, RefreshCw,
-  ChevronRight, Headphones, Palette, MapPin
+  ChevronRight, Headphones, Palette, MapPin, Zap
 } from 'lucide-react';
+import {
+  MusicStreamSchema, FashionStreamSchema, CulturalStreamSchema,
+  type MusicItem, type FashionItem, type CulturalItem
+} from '@/lib/ai-schemas';
 
 type TabType = 'music' | 'fashion' | 'cultural';
 
-interface MusicTrack {
-  title: string;
-  artist: string;
-  origin?: string;
-  mood?: string;
-  genre?: string;
-  reason?: string;
-}
-
-interface FashionItem {
-  piece: string;
-  description?: string;
-  origin?: string;
-  color?: string;
-  brand?: string;
-}
-
-interface CulturalItem {
-  title: string;
-  culture?: string;
-  country?: string;
-  description: string;
-  type?: string;
-}
-
 interface AIResult {
-  tracks?: MusicTrack[];
-  outfit?: FashionItem[];
+  tracks?: MusicItem[];
+  outfit?: { piece: string; description?: string; origin?: string; color?: string }[];
   discoveries?: CulturalItem[];
-  playlist?: MusicTrack[];
-  items?: FashionItem[];
+  playlist?: MusicItem[];
+  items?: { piece: string; description?: string; origin?: string; color?: string }[];
   message?: string;
-  summary?: string;
 }
 
 const MUSIC_GENRES = ['hip-hop', 'jazz', 'afrobeats', 'électro', 'reggae', 'cumbia', 'k-pop', 'flamenco', 'r&b', 'indie'];
 const FASHION_STYLES = ['streetwear', 'vintage', 'minimaliste', 'bohème', 'afrofuturiste', 'harajuku', 'luxe discret', 'artisanal'];
 const CULTURES = ['africaine', 'japonaise', 'brésilienne', 'indienne', 'coréenne', 'mexicaine', 'arabe', 'nordique'];
+
+function useStreamingMusic() {
+  return useObject({ api: '/api/ai/stream', schema: MusicStreamSchema });
+}
+function useStreamingFashion() {
+  return useObject({ api: '/api/ai/stream', schema: FashionStreamSchema });
+}
+function useStreamingCultural() {
+  return useObject({ api: '/api/ai/stream', schema: CulturalStreamSchema });
+}
 
 export default function AIPage() {
   const params = useParams();
@@ -56,20 +45,35 @@ export default function AIPage() {
   const [selectedGenres, setSelectedGenres] = useState<string[]>(['hip-hop', 'afrobeats']);
   const [selectedStyles, setSelectedStyles] = useState<string[]>(['streetwear']);
   const [selectedCultures, setSelectedCultures] = useState<string[]>(['japonaise', 'africaine']);
+  const [streamingMode, setStreamingMode] = useState(true);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AIResult | null>(null);
   const [error, setError] = useState('');
+
+  const currentGenres = activeTab === 'fashion' ? selectedStyles.join(',')
+    : activeTab === 'cultural' ? selectedCultures.join(',')
+    : selectedGenres.join(',');
+
+  const streamMusic = useStreamingMusic();
+  const streamFashion = useStreamingFashion();
+  const streamCultural = useStreamingCultural();
+  const streaming = activeTab === 'music' ? streamMusic : activeTab === 'fashion' ? streamFashion : streamCultural;
 
   const toggleItem = (list: string[], setList: (v: string[]) => void, item: string) => {
     setList(list.includes(item) ? list.filter(i => i !== item) : [...list, item]);
   };
 
   const generate = async () => {
+    if (streamingMode) {
+      streaming.submit({ type: activeTab, genres: currentGenres });
+      return;
+    }
+
     setLoading(true);
     setError('');
     setResult(null);
 
-    const params = new URLSearchParams({
+    const qp = new URLSearchParams({
       type: activeTab,
       locale,
       genres: selectedGenres.join(','),
@@ -77,31 +81,38 @@ export default function AIPage() {
     });
 
     try {
-      const res = await fetch(`/api/ai/recommendations?${params}`);
+      const res = await fetch(`/api/ai/recommendations?${qp}`);
       const data = await res.json();
-
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Erreur lors de la génération');
-      }
-
+      if (!res.ok || !data.success) throw new Error(data.error || 'Erreur lors de la génération');
       setResult(data);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Erreur inconnue';
-      setError(msg);
+      setError(err instanceof Error ? err.message : 'Erreur inconnue');
     } finally {
       setLoading(false);
     }
   };
 
   const tabs = [
-    { id: 'music' as TabType, label: 'Playlist IA', icon: Music, desc: 'Titres selon tes genres' },
-    { id: 'fashion' as TabType, label: 'Look IA', icon: Shirt, desc: 'Tenue inspirée du monde' },
-    { id: 'cultural' as TabType, label: 'Découverte', icon: Globe, desc: 'Cultures à explorer' },
+    { id: 'music' as TabType, label: 'Playlist IA', icon: Music },
+    { id: 'fashion' as TabType, label: 'Look IA', icon: Shirt },
+    { id: 'cultural' as TabType, label: 'Découverte', icon: Globe },
   ];
 
-  const tracks: MusicTrack[] = result?.tracks || result?.playlist || [];
-  const outfitItems: FashionItem[] = result?.outfit || result?.items || [];
-  const discoveries: CulturalItem[] = result?.discoveries || [];
+  const isStreaming = streaming.isLoading;
+  const streamObj = streaming.object;
+
+  const tracks: MusicItem[] = streamingMode
+    ? ((streamObj as { tracks?: MusicItem[] })?.tracks ?? [])
+    : (result?.tracks || result?.playlist || []);
+  const outfitItems: FashionItem[] = streamingMode
+    ? ((streamObj as { looks?: FashionItem[] })?.looks ?? [])
+    : ((result?.outfit || result?.items || []) as unknown as FashionItem[]);
+  const discoveries: CulturalItem[] = streamingMode
+    ? ((streamObj as { discoveries?: CulturalItem[] })?.discoveries ?? [])
+    : (result?.discoveries || []);
+
+  const isLoading = streamingMode ? isStreaming : loading;
+  const hasResults = tracks.length > 0 || outfitItems.length > 0 || discoveries.length > 0;
 
   return (
     <div className="min-h-screen bg-charbon pt-20 pb-16">
@@ -113,9 +124,21 @@ export default function AIPage() {
             Groq LLaMA 3.3 · 70B paramètres
           </div>
           <h1 className="text-4xl font-bold text-white mb-3">Intelligence Culturelle</h1>
-          <p className="text-pur/60 text-lg max-w-xl mx-auto">
+          <p className="text-pur/60 text-lg max-w-xl mx-auto mb-6">
             Génère en quelques secondes des recommandations personnalisées selon tes goûts musicaux et vestimentaires.
           </p>
+          {/* Streaming toggle */}
+          <button
+            onClick={() => setStreamingMode(!streamingMode)}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all border ${
+              streamingMode
+                ? 'bg-neon/10 border-neon/30 text-neon'
+                : 'bg-white/5 border-white/10 text-pur/50 hover:text-white'
+            }`}
+          >
+            <Zap className="w-3.5 h-3.5" />
+            {streamingMode ? 'Mode streaming activé' : 'Mode streaming désactivé'}
+          </button>
         </div>
 
         {/* Tabs */}
@@ -200,21 +223,21 @@ export default function AIPage() {
 
           <button
             onClick={generate}
-            disabled={loading || (
+            disabled={isLoading || (
               activeTab === 'music' ? selectedGenres.length === 0 :
               activeTab === 'fashion' ? selectedStyles.length === 0 :
               selectedCultures.length === 0
             )}
             className="mt-6 w-full flex items-center justify-center gap-3 bg-gradient-to-r from-neon to-teal-500 hover:from-neon hover:to-purple-500 text-charbon font-bold py-3 rounded-xl transition-all duration-300 disabled:opacity-50 text-sm"
           >
-            {loading ? (
+            {isLoading ? (
               <>
                 <Loader2 className="w-5 h-5 animate-spin" />
-                Génération en cours...
+                {streamingMode ? 'Streaming en cours...' : 'Génération en cours...'}
               </>
             ) : (
               <>
-                <Sparkles className="w-5 h-5" />
+                {streamingMode ? <Zap className="w-5 h-5" /> : <Sparkles className="w-5 h-5" />}
                 Générer avec l&apos;IA
                 <ChevronRight className="w-4 h-4" />
               </>
@@ -235,7 +258,7 @@ export default function AIPage() {
         )}
 
         {/* Results */}
-        {result && !loading && (
+        {(hasResults || isLoading) && (
           <div className="bg-secondaire rounded-2xl border border-neon/10 p-6 animate-in slide-in-from-bottom-4 duration-300">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-white font-semibold flex items-center gap-2">
@@ -246,10 +269,11 @@ export default function AIPage() {
               </h2>
               <button
                 onClick={generate}
-                className="flex items-center gap-1.5 text-xs text-pur/50 hover:text-neon transition-colors"
+                disabled={isLoading}
+                className="flex items-center gap-1.5 text-xs text-pur/50 hover:text-neon transition-colors disabled:opacity-40"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
-                Regénérer
+                <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+                {isLoading ? 'Streaming...' : 'Regénérer'}
               </button>
             </div>
 
@@ -264,8 +288,8 @@ export default function AIPage() {
                     <div className="flex-1 min-w-0">
                       <p className="text-white font-medium text-sm truncate">{track.title}</p>
                       <p className="text-pur/60 text-xs mt-0.5">{track.artist}</p>
-                      {track.reason && (
-                        <p className="text-pur/40 text-xs mt-1 line-clamp-2">{track.reason}</p>
+                      {track.description && (
+                        <p className="text-pur/40 text-xs mt-1 line-clamp-2">{track.description}</p>
                       )}
                     </div>
                     <div className="shrink-0 text-right">
@@ -295,13 +319,13 @@ export default function AIPage() {
                       <Palette className="w-4 h-4 text-purple-400" />
                     </div>
                     <div className="flex-1">
-                      <p className="text-white font-medium text-sm">{item.piece}</p>
+                      <p className="text-white font-medium text-sm">{item.title}</p>
                       {item.description && (
                         <p className="text-pur/60 text-xs mt-0.5 line-clamp-2">{item.description}</p>
                       )}
                       <div className="flex gap-2 mt-1.5">
-                        {item.color && (
-                          <span className="text-xs text-pur/40 bg-white/5 px-2 py-0.5 rounded-full">{item.color}</span>
+                        {item.season && (
+                          <span className="text-xs text-pur/40 bg-white/5 px-2 py-0.5 rounded-full">{item.season}</span>
                         )}
                         {item.origin && (
                           <span className="text-xs text-purple-400/60 bg-purple-500/5 px-2 py-0.5 rounded-full">{item.origin}</span>
@@ -337,7 +361,7 @@ export default function AIPage() {
             )}
 
             {/* Fallback if result has a message/summary but no structured data */}
-            {result.message && tracks.length === 0 && outfitItems.length === 0 && discoveries.length === 0 && (
+            {!streamingMode && result?.message && tracks.length === 0 && outfitItems.length === 0 && discoveries.length === 0 && (
               <div className="flex items-start gap-3">
                 <Headphones className="w-5 h-5 text-neon shrink-0 mt-0.5" />
                 <p className="text-pur/80 text-sm leading-relaxed whitespace-pre-wrap">{result.message}</p>
@@ -347,7 +371,7 @@ export default function AIPage() {
         )}
 
         {/* Info cards when no result */}
-        {!result && !loading && (
+        {!hasResults && !isLoading && (
           <div className="grid grid-cols-2 gap-3 mt-8">
             {[
               { icon: '⚡', title: 'Ultra rapide', desc: 'Réponses en < 2 secondes via Groq Cloud' },

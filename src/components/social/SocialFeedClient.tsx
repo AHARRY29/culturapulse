@@ -6,9 +6,10 @@ import { useSession } from 'next-auth/react';
 import PostCard from './PostCard';
 import CreatePostForm from './CreatePostForm';
 import VirtualizedSocialFeed from './VirtualizedSocialFeed';
-import { RefreshCw, Users, TrendingUp, Heart, Zap } from 'lucide-react';
+import { RefreshCw, Users, TrendingUp, Heart, Zap, Radio } from 'lucide-react';
 // import { useAudioFeedback } from '../ui/AudioFeedback'; // Temporarily disabled
 import Link from 'next/link';
+import { getSocket } from '@/lib/socket-client';
 
 // Types personnalisés pour le composant
 interface User {
@@ -70,6 +71,7 @@ export default function SocialFeedClient() {
   });
   const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [isLive, setIsLive] = useState(false);
   const observerRef = useRef<IntersectionObserver | null>(null);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   
@@ -153,6 +155,35 @@ export default function SocialFeedClient() {
       setLoadingMore(false);
     }
   }, [pagination.limit]);
+
+  // Socket.io — real-time social feed
+  useEffect(() => {
+    const socket = getSocket();
+    socket.connect();
+
+    socket.on('connect', () => {
+      setIsLive(true);
+      socket.emit('join_feed');
+    });
+
+    socket.on('disconnect', () => setIsLive(false));
+
+    socket.on('new_post', (post: Post) => {
+      setPosts(prev => [{ ...post, user: post.author, likeCount: 0, commentCount: 0, isLiked: false, comments: [], likes: [] }, ...prev]);
+    });
+
+    socket.on('post_liked', ({ postId, likeCount }: { postId: string; likeCount: number; liked: boolean }) => {
+      setPosts(prev => prev.map(p => p.id === postId ? { ...p, likeCount } : p));
+    });
+
+    return () => {
+      socket.off('connect');
+      socket.off('disconnect');
+      socket.off('new_post');
+      socket.off('post_liked');
+      socket.disconnect();
+    };
+  }, []);
 
   // Mettre en place l'intersection observer pour l'infinite scroll
   useEffect(() => {
@@ -353,11 +384,21 @@ export default function SocialFeedClient() {
         <div className="container mx-auto">
           <div className="flex flex-col md:flex-row items-center justify-between">
             <h1 className="text-2xl md:text-3xl font-bold text-white">Feed CulturaPulse</h1>
-            <div className="flex items-center mt-4 md:mt-0">
-              <button 
+            <div className="flex items-center gap-3 mt-4 md:mt-0">
+              {isLive && (
+                <div className="flex items-center gap-1.5 text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-full">
+                  <Radio className="w-3.5 h-3.5" />
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                  </span>
+                  En direct
+                </div>
+              )}
+              <button
                 onClick={handleRefresh}
                 disabled={isLoading || refreshing}
-                className="bg-indigo-700 hover:bg-indigo-600 text-white text-sm font-medium py-2 px-4 rounded-md flex items-center mr-4 transition-colors disabled:opacity-50"
+                className="bg-indigo-700 hover:bg-indigo-600 text-white text-sm font-medium py-2 px-4 rounded-md flex items-center transition-colors disabled:opacity-50"
               >
                 <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
                 Actualiser

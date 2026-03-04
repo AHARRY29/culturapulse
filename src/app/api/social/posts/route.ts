@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { Session } from 'next-auth';
 import prisma from '@/lib/prisma';
 import { authOptions } from '@/lib/auth';
+import { emitToFeed } from '@/lib/socket-server';
 
 const PAGE_SIZE = 10;
 
@@ -105,6 +106,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    emitToFeed('new_post', post);
     return NextResponse.json({ post, success: true }, { status: 201 });
   } catch (error) {
     console.error('[POST /api/social/posts]', error);
