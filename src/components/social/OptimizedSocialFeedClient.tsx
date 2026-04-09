@@ -284,7 +284,7 @@ export default function OptimizedSocialFeedClient() {
     playSound('click');
     if (navigator.share) {
       await navigator.share({
-        title: 'CulturaPulse',
+        title: 'Worldwide Cultural Heritage',
         text: 'Découvrez ce post culturel !',
         url: `${window.location.origin}/social/post/${postId}`,
       });

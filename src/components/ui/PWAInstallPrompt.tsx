@@ -73,7 +73,7 @@ export default function PWAInstallPrompt() {
         <div className="flex items-center justify-between">
           <div className="flex-1">
             <h3 className="text-white font-semibold">Mise à jour disponible</h3>
-            <p className="text-indigo-100 text-sm">Une nouvelle version de CulturaPulse est prête</p>
+            <p className="text-indigo-100 text-sm">Une nouvelle version de Worldwide Cultural Heritage est prête</p>
           </div>
           <button
             onClick={handleUpdate}
@@ -105,7 +105,7 @@ export default function PWAInstallPrompt() {
             
             <div className="flex-1">
               <h3 className="text-white font-bold text-lg mb-1">
-                Installer CulturaPulse
+                Installer Worldwide Cultural Heritage
               </h3>
               <p className="text-purple-100 text-sm mb-4">
                 Accès rapide, notifications push et utilisation hors ligne

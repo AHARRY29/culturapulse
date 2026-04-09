@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { PrismaClient } from '@prisma/client';
 
-// Configuration et initialisation de la base de données pour CulturaPulse
+// Configuration et initialisation de la base de données pour Worldwide Cultural Heritage
 export class DatabaseSetup {
   private prisma: PrismaClient;
 

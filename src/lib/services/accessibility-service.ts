@@ -1,5 +1,5 @@
 /**
- * Service d'accessibilité pour CulturaPulse
+ * Service d'accessibilité pour Worldwide Cultural Heritage
  * Conformité WCAG 2.1 AA et outils d'audit
  */
 

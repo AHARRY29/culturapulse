@@ -383,7 +383,7 @@ export default function SocialFeedClient() {
       <header className="bg-gradient-to-r from-purple-900 to-indigo-800 py-6 px-6 shadow-lg">
         <div className="container mx-auto">
           <div className="flex flex-col md:flex-row items-center justify-between">
-            <h1 className="text-2xl md:text-3xl font-bold text-white">Feed CulturaPulse</h1>
+            <h1 className="text-2xl md:text-3xl font-bold text-white">Feed Worldwide Cultural Heritage</h1>
             <div className="flex items-center gap-3 mt-4 md:mt-0">
               {isLive && (
                 <div className="flex items-center gap-1.5 text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-full">

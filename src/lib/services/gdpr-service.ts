@@ -1,5 +1,5 @@
 /**
- * Service GDPR pour CulturaPulse - Conformité RGPD
+ * Service GDPR pour Worldwide Cultural Heritage - Conformité RGPD
  */
 
 interface UserDataExport {

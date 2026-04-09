@@ -10,7 +10,7 @@ interface Props { params: { locale: string } }
 
 export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
   return {
-    title: 'Découvrir | CulturaPulse',
+    title: 'Découvrir | Worldwide Cultural Heritage',
     description: 'Explorez les cultures du monde entier — musique, mode, art, traditions de 195+ pays.',
   };
 }

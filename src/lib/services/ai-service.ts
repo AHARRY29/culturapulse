@@ -1,5 +1,5 @@
 /**
- * CulturaPulse — Service IA unifié
+ * Worldwide Cultural Heritage — Service IA unifié
  * Utilise le Vercel AI SDK avec Groq (gratuit) comme provider principal.
  * Fallback automatique sur des données de qualité si aucune clé n'est disponible.
  */

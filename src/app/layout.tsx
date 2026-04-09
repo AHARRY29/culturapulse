@@ -6,14 +6,14 @@ const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
   title: {
-    template: '%s | CulturaPulse',
-    default: 'CulturaPulse - Réseau Social Culturel Mondial',
+    template: '%s | Worldwide Cultural Heritage',
+    default: 'Worldwide Cultural Heritage - Réseau Social Culturel Mondial',
   },
   description:
     'Découvrez, partagez et connectez-vous avec les cultures du monde entier. Explorez la musique, la mode, l\'art et les traditions de toutes les cultures.',
-  authors: [{ name: 'CulturaPulse Team' }],
-  creator: 'CulturaPulse',
-  publisher: 'CulturaPulse',
+  authors: [{ name: 'Worldwide Cultural Heritage Team' }],
+  creator: 'Worldwide Cultural Heritage',
+  publisher: 'Worldwide Cultural Heritage',
   robots: { index: true, follow: true },
   keywords: ['culture', 'musique', 'mode', 'art', 'réseau social', 'mondial', 'découverte'],
 };
@@ -29,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <meta name="theme-color" content="#8b5cf6" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="CulturaPulse" />
+        <meta name="apple-mobile-web-app-title" content="Worldwide Cultural Heritage" />
         <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
         <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32x32.png" />
         <link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16x16.png" />
@@ -46,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: JSON.stringify({
               '@context': 'https://schema.org',
               '@type': 'WebSite',
-              name: 'CulturaPulse',
+              name: 'Worldwide Cultural Heritage',
               description: 'Réseau social culturel mondial',
               url: 'https://culturapulse.com',
               potentialAction: {

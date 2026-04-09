@@ -1,7 +1,7 @@
 /// <reference types="cypress" />
 
 /**
- * Commandes personnalisées Cypress pour CulturaPulse
+ * Commandes personnalisées Cypress pour Worldwide Cultural Heritage
  */
 
 // Connexion utilisateur
@@ -10,7 +10,7 @@ Cypress.Commands.add('login', (email?: string, password?: string) => {
   const testPassword = password || Cypress.env('testUser').password;
 
   cy.session([testEmail, testPassword], () => {
-    cy.visit('/auth/signin');
+    cy.visit('/auth/login');
     cy.get('[data-cy="email-input"]').type(testEmail);
     cy.get('[data-cy="password-input"]').type(testPassword);
     cy.get('[data-cy="login-button"]').click();

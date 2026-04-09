@@ -47,7 +47,7 @@ async function main() {
       tags: JSON.stringify(['sneakers', 'streetwear', 'collection']),
     },
     {
-      title: 'CulturaPulse x Beats',
+      title: 'Worldwide Cultural Heritage x Beats',
       description: 'Un événement exclusif qui combine mode et musique. Défilés au rythme des meilleurs DJs de la scène électro internationale.',
       date: new Date('2026-07-05T20:00:00'),
       location: 'Bordeaux, France',
@@ -116,10 +116,10 @@ async function main() {
   // ── Utilisateurs de démo ──────────────────────────────────────────────────
   const demoPassword = await hash('Demo1234!', 12);
   const demoUser = await prisma.user.upsert({
-    where: { email: 'demo@culturapulse.com' },
+    where: { email: 'demo@worldwide-cultural-heritage.com' },
     update: { hashedPassword: demoPassword },
     create: {
-      email: 'demo@culturapulse.com',
+      email: 'demo@worldwide-cultural-heritage.com',
       name: 'Alex Demo',
       hashedPassword: demoPassword,
       image: 'https://ui-avatars.com/api/?name=Alex+Demo&background=6d28d9&color=fff&size=128',
@@ -135,10 +135,10 @@ async function main() {
   });
 
   const sofia = await prisma.user.upsert({
-    where: { email: 'sofia@culturapulse.com' },
+    where: { email: 'sofia@worldwide-cultural-heritage.com' },
     update: {},
     create: {
-      email: 'sofia@culturapulse.com',
+      email: 'sofia@worldwide-cultural-heritage.com',
       name: 'Sofia M.',
       image: 'https://ui-avatars.com/api/?name=Sofia+M&background=be185d&color=fff&size=128',
       onboardingCompleted: true,
@@ -150,10 +150,10 @@ async function main() {
   });
 
   const marcus = await prisma.user.upsert({
-    where: { email: 'marcus@culturapulse.com' },
+    where: { email: 'marcus@worldwide-cultural-heritage.com' },
     update: {},
     create: {
-      email: 'marcus@culturapulse.com',
+      email: 'marcus@worldwide-cultural-heritage.com',
       name: 'Marcus B.',
       image: 'https://ui-avatars.com/api/?name=Marcus+B&background=059669&color=fff&size=128',
       onboardingCompleted: true,
@@ -171,7 +171,7 @@ async function main() {
     {
       authorId: sofia.id,
       content:
-        '🔥 Ma playlist du moment pour les sessions streetwear — un mix parfait entre Kendrick, Tyler et Pharrell. Le son qui donne envie de sortir les pièces rares 👟✨\n\n#Streetwear #Playlist #CulturaPulse',
+        '🔥 Ma playlist du moment pour les sessions streetwear — un mix parfait entre Kendrick, Tyler et Pharrell. Le son qui donne envie de sortir les pièces rares 👟✨\n\n#Streetwear #Playlist #Worldwide Cultural Heritage',
       type: 'Playlist',
       likesCount: 47,
       commentsCount: 8,
@@ -179,7 +179,7 @@ async function main() {
     {
       authorId: marcus.id,
       content:
-        'Je viens de terminer un nouveau set pour la soirée CulturaPulse x Beats à Bordeaux 🎛️ Afro house + hip-hop classique, venez nombreux le 5 juillet !\n\n#DJSet #Bordeaux #AfroHouse',
+        'Je viens de terminer un nouveau set pour la soirée Worldwide Cultural Heritage x Beats à Bordeaux 🎛️ Afro house + hip-hop classique, venez nombreux le 5 juillet !\n\n#DJSet #Bordeaux #AfroHouse',
       type: 'UGC',
       likesCount: 89,
       commentsCount: 15,
@@ -203,7 +203,7 @@ async function main() {
     {
       authorId: marcus.id,
       content:
-        '🎵 Nouvelle recommandation IA de CulturaPulse : "Afrobeats x Drill" — l\'algorithme m\'a tout compris. 10/10 pour la pertinence !\n\n#IA #Afrobeats #Music',
+        '🎵 Nouvelle recommandation IA de Worldwide Cultural Heritage : "Afrobeats x Drill" — l\'algorithme m\'a tout compris. 10/10 pour la pertinence !\n\n#IA #Afrobeats #Music',
       type: 'Playlist',
       likesCount: 62,
       commentsCount: 11,
@@ -211,7 +211,7 @@ async function main() {
     {
       authorId: demoUser.id,
       content:
-        'Le Festival Afrobeats Paris 2026 s\'annonce 🔥 Billets pris, hôtel réservé. Qui d\'autre sera là-bas ? DM me !\n\n#FestivalAfrobeats #Paris2026 #CulturaPulse',
+        'Le Festival Afrobeats Paris 2026 s\'annonce 🔥 Billets pris, hôtel réservé. Qui d\'autre sera là-bas ? DM me !\n\n#FestivalAfrobeats #Paris2026 #Worldwide Cultural Heritage',
       type: 'UGC',
       likesCount: 28,
       commentsCount: 7,

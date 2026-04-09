@@ -1,5 +1,5 @@
 /**
- * Service de monitoring et analytics pour CulturaPulse
+ * Service de monitoring et analytics pour Worldwide Cultural Heritage
  * Centralise les métriques, logs et monitoring performance
  */
 

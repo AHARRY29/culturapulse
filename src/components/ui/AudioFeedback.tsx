@@ -15,7 +15,7 @@ export type SoundType =
   | 'refresh';
 
 /**
- * Service audio pour CulturaPulse
+ * Service audio pour Worldwide Cultural Heritage
  * Gère les effets sonores et micro-interactions audio
  */
 export class AudioFeedbackService {

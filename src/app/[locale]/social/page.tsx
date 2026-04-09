@@ -10,8 +10,8 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: 'Feed Social | CulturaPulse',
-    description: 'Découvrez les créations culturelles partagées par la communauté mondiale CulturaPulse.',
+    title: 'Feed Social | Worldwide Cultural Heritage',
+    description: 'Découvrez les créations culturelles partagées par la communauté mondiale Worldwide Cultural Heritage.',
   };
 }
 
@@ -32,7 +32,7 @@ export default async function SocialPage({ params: { locale } }: { params: { loc
             </span>
           </h1>
           <p className="text-pur/50 mt-2">
-            Découvrez et partagez les cultures du monde avec la communauté CulturaPulse
+            Découvrez et partagez les cultures du monde avec la communauté Worldwide Cultural Heritage
           </p>
         </div>
 
@@ -40,7 +40,7 @@ export default async function SocialPage({ params: { locale } }: { params: { loc
         {!session && (
           <div className="mb-6 p-4 bg-gradient-to-r from-neon/10 via-teal-500/5 to-purple-500/10 border border-neon/20 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <p className="text-pur font-semibold">Rejoins la communauté CulturaPulse</p>
+              <p className="text-pur font-semibold">Rejoins la communauté Worldwide Cultural Heritage</p>
               <p className="text-pur/50 text-sm mt-0.5">
                 Connecte-toi pour liker, commenter et partager tes créations culturelles
               </p>

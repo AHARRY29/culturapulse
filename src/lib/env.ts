@@ -8,7 +8,7 @@ const envSchema = z.object({
   // ── Application ─────────────────────────────────
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   NEXT_PUBLIC_APP_URL: z.string().url().default('http://localhost:3000'),
-  NEXT_PUBLIC_APP_NAME: z.string().default('CulturaPulse'),
+  NEXT_PUBLIC_APP_NAME: z.string().default('Worldwide Cultural Heritage'),
 
   // ── Base de données ──────────────────────────────
   DATABASE_URL: z.string().min(1, 'DATABASE_URL est requis'),

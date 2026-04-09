@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { FileText, Users, Ban, AlertCircle, Scale, Mail } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'CGU | CulturaPulse',
-  description: 'Conditions Générales d\'Utilisation de CulturaPulse.',
+  title: 'CGU | Worldwide Cultural Heritage',
+  description: 'Conditions Générales d\'Utilisation de Worldwide Cultural Heritage.',
 };
 
 export default function TermsPage() {
@@ -11,12 +11,12 @@ export default function TermsPage() {
     {
       icon: Users,
       title: '1. Acceptation des CGU',
-      content: 'En utilisant CulturaPulse, vous acceptez ces conditions. Si vous n\'acceptez pas, vous ne devez pas utiliser nos services. Ces CGU peuvent être mises à jour ; vous serez notifié par email des changements substantiels.',
+      content: 'En utilisant Worldwide Cultural Heritage, vous acceptez ces conditions. Si vous n\'acceptez pas, vous ne devez pas utiliser nos services. Ces CGU peuvent être mises à jour ; vous serez notifié par email des changements substantiels.',
     },
     {
       icon: FileText,
       title: '2. Utilisation du Service',
-      content: 'CulturaPulse est une plateforme de découverte culturelle. Vous pouvez créer un compte, partager du contenu, interagir avec la communauté et utiliser nos recommandations IA. Votre compte est personnel et non transférable. Vous êtes responsable de sa sécurité.',
+      content: 'Worldwide Cultural Heritage est une plateforme de découverte culturelle. Vous pouvez créer un compte, partager du contenu, interagir avec la communauté et utiliser nos recommandations IA. Votre compte est personnel et non transférable. Vous êtes responsable de sa sécurité.',
     },
     {
       icon: Ban,
@@ -26,12 +26,12 @@ export default function TermsPage() {
     {
       icon: FileText,
       title: '4. Propriété Intellectuelle',
-      content: 'Le contenu que vous publiez vous appartient. Vous accordez à CulturaPulse une licence non-exclusive pour l\'afficher sur notre plateforme. Le nom CulturaPulse, le logo et les algorithmes sont la propriété exclusive de CulturaPulse SAS.',
+      content: 'Le contenu que vous publiez vous appartient. Vous accordez à Worldwide Cultural Heritage une licence non-exclusive pour l\'afficher sur notre plateforme. Le nom Worldwide Cultural Heritage, le logo et les algorithmes sont la propriété exclusive de Worldwide Cultural Heritage SAS.',
     },
     {
       icon: AlertCircle,
       title: '5. Limitation de Responsabilité',
-      content: 'CulturaPulse est fourni "en l\'état". Nous ne garantissons pas une disponibilité 100% du service. Nous ne sommes pas responsables des contenus générés par les utilisateurs ni des recommandations IA qui restent des suggestions.',
+      content: 'Worldwide Cultural Heritage est fourni "en l\'état". Nous ne garantissons pas une disponibilité 100% du service. Nous ne sommes pas responsables des contenus générés par les utilisateurs ni des recommandations IA qui restent des suggestions.',
     },
     {
       icon: Scale,

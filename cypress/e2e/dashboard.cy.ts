@@ -1,5 +1,5 @@
 /**
- * Tests E2E pour le dashboard CulturaPulse
+ * Tests E2E pour le dashboard Worldwide Cultural Heritage
  */
 
 describe('Dashboard', () => {

@@ -38,7 +38,7 @@
     "subscription": "Abonnement"
   },
   "auth": {
-    "welcome": "Bienvenue sur UrbanPulse",
+    "welcome": "Bienvenue sur Worldwide Cultural Heritage",
     "signIn": "Se connecter",
     "signUp": "Créer un compte",
     "signOut": "Se déconnecter",
@@ -196,12 +196,12 @@
     "sent": "Envoyé avec succès"
   },
   "metadata": {
-    "title": "CulturaPulse - Réseau Social Culturel",
-    "description": "Découvrez, partagez et connectez-vous autour de la culture mondiale avec CulturaPulse"
+    "title": "Worldwide Cultural Heritage - Réseau Social Culturel",
+    "description": "Découvrez, partagez et connectez-vous autour de la culture mondiale avec Worldwide Cultural Heritage"
   },
   "admin": {
     "title": "Administration",
-    "description": "Tableau de bord administrateur pour CulturaPulse",
+    "description": "Tableau de bord administrateur pour Worldwide Cultural Heritage",
     "systemStatus": "Statut du Système",
     "services": "Services",
     "externalServices": "Services Externes",

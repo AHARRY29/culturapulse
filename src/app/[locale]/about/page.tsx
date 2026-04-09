@@ -5,8 +5,8 @@ import { Globe, Music, Shirt, Users, Sparkles, Heart, Zap, Shield } from 'lucide
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'À Propos | CulturaPulse',
-  description: 'Découvrez CulturaPulse — la plateforme qui connecte les cultures du monde entier via la musique, la mode et l\'art.',
+  title: 'À Propos | Worldwide Cultural Heritage',
+  description: 'Découvrez Worldwide Cultural Heritage — la plateforme qui connecte les cultures du monde entier via la musique, la mode et l\'art.',
 };
 
 interface Props { params: { locale: string } }
@@ -21,7 +21,7 @@ export default function AboutPage({ params: { locale } }: Props) {
 
   const values = [
     { icon: Globe, title: 'Diversité Culturelle', desc: 'Chaque culture mérite d\'être célébrée, comprise et partagée. Nous représentons 195+ pays.', color: 'text-neon' },
-    { icon: Heart, title: 'Communauté Avant Tout', desc: 'Les connexions humaines sont au cœur de CulturaPulse. La technologie au service des liens.', color: 'text-red-400' },
+    { icon: Heart, title: 'Communauté Avant Tout', desc: 'Les connexions humaines sont au cœur de Worldwide Cultural Heritage. La technologie au service des liens.', color: 'text-red-400' },
     { icon: Zap, title: 'Innovation IA', desc: 'Groq LLaMA 3.3 pour des recommandations culturelles ultra-personnalisées en temps réel.', color: 'text-yellow-400' },
     { icon: Shield, title: 'Éthique & Respect', desc: 'Pas de data-farming, pas de publicité invasive. Vos données vous appartiennent.', color: 'text-blue-400' },
   ];
@@ -53,7 +53,7 @@ export default function AboutPage({ params: { locale } }: Props) {
             du Monde
           </h1>
           <p className="text-xl text-pur/60 max-w-2xl mx-auto leading-relaxed">
-            CulturaPulse est né d&apos;une conviction simple : la musique, la mode et l&apos;art sont des langages universels
+            Worldwide Cultural Heritage est né d&apos;une conviction simple : la musique, la mode et l&apos;art sont des langages universels
             qui dépassent les frontières. Notre mission est de vous faire voyager culturellement au quotidien.
           </p>
         </div>
@@ -79,7 +79,7 @@ export default function AboutPage({ params: { locale } }: Props) {
           <h2 className="text-3xl font-bold text-white mb-6">Notre Histoire</h2>
           <div className="space-y-4 text-pur/70 leading-relaxed">
             <p>
-              CulturaPulse est né en 2024 de la rencontre de quatre passionnés de cultures du monde,
+              Worldwide Cultural Heritage est né en 2024 de la rencontre de quatre passionnés de cultures du monde,
               frustrés par les plateformes existantes qui réduisent la diversité culturelle à un algorithme
               de popularité occidental.
             </p>
@@ -89,7 +89,7 @@ export default function AboutPage({ params: { locale } }: Props) {
               Pas de bulles de filtre. Pas de culture dominante.
             </p>
             <p>
-              Aujourd&apos;hui, CulturaPulse utilise l&apos;intelligence artificielle (Groq LLaMA 3.3) pour
+              Aujourd&apos;hui, Worldwide Cultural Heritage utilise l&apos;intelligence artificielle (Groq LLaMA 3.3) pour
               vous proposer des recommandations qui respectent la richesse et la complexité de chaque
               tradition culturelle, qu&apos;elle vienne du Nigeria, du Japon, du Brésil ou de Suède.
             </p>

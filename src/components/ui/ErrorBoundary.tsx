@@ -17,7 +17,7 @@ interface State {
 }
 
 /**
- * Boundary d'erreur global pour CulturaPulse
+ * Boundary d'erreur global pour Worldwide Cultural Heritage
  * Capture et affiche les erreurs de manière élégante
  */
 export default class ErrorBoundary extends Component<Props, State> {
@@ -54,7 +54,7 @@ export default class ErrorBoundary extends Component<Props, State> {
       // Sentry.captureException(error, { extra: errorInfo });
       
       // Pour le moment, on log juste dans la console
-      console.group('🚨 Erreur CulturaPulse');
+      console.group('🚨 Erreur Worldwide Cultural Heritage');
       console.error('Error:', error);
       console.error('Error Info:', errorInfo);
       console.error('Stack:', error.stack);
@@ -99,7 +99,7 @@ export default class ErrorBoundary extends Component<Props, State> {
                 Oups ! Quelque chose s'est mal passé
               </h1>
               <p className="text-gray-300 text-lg">
-                Une erreur inattendue s'est produite dans CulturaPulse. 
+                Une erreur inattendue s'est produite dans Worldwide Cultural Heritage. 
                 Nos équipes ont été notifiées automatiquement.
               </p>
             </div>

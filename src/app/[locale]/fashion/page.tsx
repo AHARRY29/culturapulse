@@ -3,8 +3,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Mode & Culture — CulturaPulse',
-  description: 'Tendances mode mondiales et looks personnalisés par IA sur CulturaPulse.',
+  title: 'Mode & Culture — Worldwide Cultural Heritage',
+  description: 'Tendances mode mondiales et looks personnalisés par IA sur Worldwide Cultural Heritage.',
 };
 
 const styles = [
@@ -188,7 +188,7 @@ export default function FashionPage({ params: { locale } }: { params: { locale: 
             Ton look parfait par IA
           </h2>
           <p className="text-pur/50 mb-8 max-w-2xl mx-auto">
-            Décris ton style, l&apos;occasion et tes préférences — CulturaPulse te propose un look complet avec des pièces issues des meilleures cultures mode.
+            Décris ton style, l&apos;occasion et tes préférences — Worldwide Cultural Heritage te propose un look complet avec des pièces issues des meilleures cultures mode.
           </p>
           <Link
             href={`/${locale}/ai`}

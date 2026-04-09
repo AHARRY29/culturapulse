@@ -22,8 +22,8 @@ export default defineConfig({
     env: {
       apiUrl: 'http://localhost:3000/api',
       testUser: {
-        email: 'test@culturapulse.com',
-        password: 'test123456'
+        email: 'demo@worldwide-cultural-heritage.com',
+        password: 'Demo1234!'
       }
     },
     specPattern: 'cypress/e2e/**/*.cy.{js,jsx,ts,tsx}',

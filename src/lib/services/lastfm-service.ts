@@ -1,5 +1,5 @@
 /**
- * CulturaPulse — Service Last.fm
+ * Worldwide Cultural Heritage — Service Last.fm
  * API gratuite : 1M requêtes/mois, pas d'auth utilisateur requise.
  * Inscription gratuite sur https://www.last.fm/api/account/create
  */

@@ -1,5 +1,5 @@
 /**
- * Service Redis pour la gestion des sessions CulturaPulse
+ * Service Redis pour la gestion des sessions Worldwide Cultural Heritage
  * Intégration avec NextAuth pour sessions distribuées
  */
 

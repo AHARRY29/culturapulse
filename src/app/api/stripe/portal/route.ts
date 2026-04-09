@@ -2,7 +2,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { getAuthOptions } from '@/lib/auth-helper';
-import { createCustomerPortalSession } from '@/lib/services/stripe-service';
+import { createCustomerPortal as createCustomerPortalSession } from '@/lib/services/stripe-service';
 
 // Crée une session pour le portail client Stripe
 export async function POST(request: Request) {

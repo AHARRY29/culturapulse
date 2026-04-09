@@ -11,10 +11,10 @@ interface HomePageProps {
 }
 
 export const metadata: Metadata = {
-  title: 'CulturaPulse — Hub Culturel Mondial',
+  title: 'Worldwide Cultural Heritage — Hub Culturel Mondial',
   description: 'Découvrez, partagez et connectez-vous avec les cultures du monde entier. Musique, mode, art et traditions de 195+ pays.',
   openGraph: {
-    title: 'CulturaPulse — Connectez les Cultures du Monde',
+    title: 'Worldwide Cultural Heritage — Connectez les Cultures du Monde',
     description: 'Rejoignez la plus grande communauté culturelle mondiale',
   },
 };
@@ -66,7 +66,7 @@ export default async function HomePage({ params: { locale } }: HomePageProps) {
   ];
 
   const testimonials = [
-    { name: 'Amara K.', origin: 'Abidjan → Paris', text: 'CulturaPulse m\'a fait redécouvrir Afrobeats et m\'a connecté avec une communauté incroyable.' },
+    { name: 'Amara K.', origin: 'Abidjan → Paris', text: 'Worldwide Cultural Heritage m\'a fait redécouvrir Afrobeats et m\'a connecté avec une communauté incroyable.' },
     { name: 'Haruki T.', origin: 'Tokyo → Berlin', text: 'Les recommandations IA sont bluffantes — elles comprennent vraiment mes goûts J-Pop / K-Pop.' },
     { name: 'Sofia M.', origin: 'São Paulo → London', text: 'Enfin une plateforme qui respecte la Bossa Nova autant que l\'EDM. Parfaite.' },
   ];
@@ -159,7 +159,7 @@ export default async function HomePage({ params: { locale } }: HomePageProps) {
       <section className="py-20 bg-secondaire/20">
         <div className="max-w-5xl mx-auto px-6">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-white mb-3">Pourquoi CulturaPulse ?</h2>
+            <h2 className="text-3xl font-bold text-white mb-3">Pourquoi Worldwide Cultural Heritage ?</h2>
             <p className="text-pur/60 max-w-xl mx-auto">
               Une plateforme qui respecte la diversité culturelle et utilise l'IA de façon éthique.
             </p>

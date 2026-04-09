@@ -1,5 +1,5 @@
 /**
- * Service de rate limiting et sécurité API pour CulturaPulse
+ * Service de rate limiting et sécurité API pour Worldwide Cultural Heritage
  * Protection contre les abus et attaques DDoS
  */
 

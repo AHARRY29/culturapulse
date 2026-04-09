@@ -231,7 +231,7 @@ export default function EventsClient({ events, locale }: Props) {
             Organisez votre événement culturel
           </h2>
           <p className="text-pur/50 mb-8 max-w-2xl mx-auto">
-            Partagez votre passion avec la communauté CulturaPulse mondiale et touchez des passionnés dans 195 pays.
+            Partagez votre passion avec la communauté Worldwide Cultural Heritage mondiale et touchez des passionnés dans 195 pays.
           </p>
           <Link
             href={`/${locale}/auth/login`}

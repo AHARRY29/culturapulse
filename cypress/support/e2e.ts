@@ -38,7 +38,7 @@ beforeEach(() => {
   cy.window().its('document.readyState').should('equal', 'complete');
 });
 
-// Commandes personnalisées pour CulturaPulse
+// Commandes personnalisées pour Worldwide Cultural Heritage
 declare global {
   namespace Cypress {
     interface Chainable {

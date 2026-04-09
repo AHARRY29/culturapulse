@@ -8,7 +8,7 @@ import { ThemeProvider } from 'next-themes';
 import { Toaster } from 'sonner';
 import SimpleAnalyticsProvider from './SimpleAnalyticsProvider';
 
-// React Query client avec config optimisée pour CulturaPulse
+// React Query client avec config optimisée pour Worldwide Cultural Heritage
 function makeQueryClient() {
   return new QueryClient({
     defaultOptions: {

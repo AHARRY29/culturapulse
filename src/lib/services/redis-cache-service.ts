@@ -1,5 +1,5 @@
 /**
- * Service Redis pour le cache intelligent de CulturaPulse
+ * Service Redis pour le cache intelligent de Worldwide Cultural Heritage
  * Gère la mise en cache des données fréquemment utilisées
  */
 

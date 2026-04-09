@@ -15,7 +15,7 @@ export default function AuthLayout({
         <div className="absolute inset-0 z-0">
           <Image
             src="/assets/images/auth-background.jpg"
-            alt="CulturaPulse — Cultures du Monde"
+            alt="Worldwide Cultural Heritage — Cultures du Monde"
             fill
             className="object-cover"
           />
@@ -25,7 +25,7 @@ export default function AuthLayout({
         <div className="relative z-20 flex flex-col justify-between w-full p-12">
           <Link href="/" className="flex items-center">
             <span className="font-montserrat text-3xl font-bold">
-              Cultura<span className="text-neon">Pulse</span>
+              Worldwide <span className="text-neon">Cultural Heritage</span>
             </span>
           </Link>
 
@@ -56,7 +56,7 @@ export default function AuthLayout({
             </div>
           </div>
 
-          <p className="text-pur/50 text-sm">© 2025 CulturaPulse. Tous droits réservés.</p>
+          <p className="text-pur/50 text-sm">© 2025 Worldwide Cultural Heritage. Tous droits réservés.</p>
         </div>
       </div>
 
@@ -67,7 +67,7 @@ export default function AuthLayout({
           <div className="lg:hidden mb-8 text-center">
             <Link href="/" className="inline-flex items-center justify-center">
               <span className="font-montserrat text-3xl font-bold">
-                Cultura<span className="text-neon">Pulse</span>
+                Worldwide <span className="text-neon">Cultural Heritage</span>
               </span>
             </Link>
           </div>

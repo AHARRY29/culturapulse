@@ -9,7 +9,7 @@ const intlMiddleware = createMiddleware({
   localePrefix: 'always'
 });
 
-// Middleware personnalisé pour CulturaPulse
+// Middleware personnalisé pour Worldwide Cultural Heritage
 export default async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   
@@ -48,7 +48,7 @@ export default async function middleware(request: NextRequest) {
   
   if (response) {
     // Ajouter des headers personnalisés
-    response.headers.set('X-App-Name', 'CulturaPulse');
+    response.headers.set('X-App-Name', 'Worldwide Cultural Heritage');
     response.headers.set('X-App-Version', '2.0.0');
     
     // Cache control pour les pages statiques

@@ -1,6 +1,6 @@
 // @ts-nocheck
 /**
- * OpenAI Service — Stubbed for CulturaPulse
+ * OpenAI Service — Stubbed for Worldwide Cultural Heritage
  * Use ai-service.ts (Groq) for AI recommendations instead.
  */
 

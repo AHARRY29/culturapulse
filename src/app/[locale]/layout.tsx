@@ -23,10 +23,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   return {
     title: {
-      template: '%s | CulturaPulse',
-      default: 'CulturaPulse - Réseau Social Culturel Mondial',
+      template: '%s | Worldwide Cultural Heritage',
+      default: 'Worldwide Cultural Heritage - Réseau Social Culturel Mondial',
     },
-    description: 'Découvrez, partagez et connectez-vous avec les cultures du monde entier sur CulturaPulse.',
+    description: 'Découvrez, partagez et connectez-vous avec les cultures du monde entier sur Worldwide Cultural Heritage.',
     metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://culturapulse.com'),
     alternates: {
       canonical: '/',
@@ -38,17 +38,17 @@ export async function generateMetadata({
       },
     },
     openGraph: {
-      title: 'CulturaPulse - Réseau Social Culturel Mondial',
+      title: 'Worldwide Cultural Heritage - Réseau Social Culturel Mondial',
       description: 'Découvrez, partagez et connectez-vous avec les cultures du monde entier.',
       url: 'https://culturapulse.com',
-      siteName: 'CulturaPulse',
-      images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'CulturaPulse' }],
+      siteName: 'Worldwide Cultural Heritage',
+      images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Worldwide Cultural Heritage' }],
       locale,
       type: 'website',
     },
     twitter: {
       card: 'summary_large_image',
-      title: 'CulturaPulse - Réseau Social Culturel Mondial',
+      title: 'Worldwide Cultural Heritage - Réseau Social Culturel Mondial',
       description: 'Découvrez, partagez et connectez-vous avec les cultures du monde entier.',
       images: ['/twitter-image.jpg'],
       creator: '@culturapulse',
@@ -96,11 +96,11 @@ export default async function LocaleLayout({ children, params: { locale } }: Loc
                 {/* Brand */}
                 <div className="md:col-span-2">
                   <span className="font-montserrat text-xl font-bold">
-                    <span className="text-white">Cultura</span>
-                    <span className="text-neon">Pulse</span>
+                    <span className="text-white">Worldwide </span>
+                    <span className="text-neon">Cultural Heritage</span>
                   </span>
                   <p className="text-pur/40 text-sm mt-3 max-w-xs">
-                    Le réseau social culturel mondial — musique, mode, art et traditions de 195 pays.
+                    Le patrimoine culturel mondial — musique, mode, art et traditions de 195 pays.
                   </p>
                 </div>
                 {/* Links */}
@@ -122,7 +122,7 @@ export default async function LocaleLayout({ children, params: { locale } }: Loc
                 </div>
               </div>
               <div className="border-t border-white/5 pt-6 text-center text-pur/30 text-xs">
-                © {new Date().getFullYear()} CulturaPulse. Tous droits réservés.
+                © {new Date().getFullYear()} Worldwide Cultural Heritage. Tous droits réservés.
               </div>
             </div>
           </footer>

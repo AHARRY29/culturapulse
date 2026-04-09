@@ -51,8 +51,8 @@ export default function LoginPage() {
         <div className="text-center mb-8">
           <Link href={`/${locale}/`} className="inline-block">
             <span className="font-montserrat text-3xl font-bold">
-              <span className="text-white">Cultura</span>
-              <span className="text-neon">Pulse</span>
+              <span className="text-white">Worldwide </span>
+              <span className="text-neon">Cultural Heritage</span>
             </span>
           </Link>
           <h1 className="mt-4 text-xl font-semibold text-white">Bon retour !</h1>
@@ -201,7 +201,7 @@ export default function LoginPage() {
             <p className="text-xs text-pur/40 mb-3">Compte de démonstration</p>
             <button
               onClick={() => {
-                setEmail('demo@culturapulse.com');
+                setEmail('demo@worldwide-cultural-heritage.com');
                 setPassword('Demo1234!');
               }}
               className="text-xs text-neon hover:text-teal-300 transition-colors underline"

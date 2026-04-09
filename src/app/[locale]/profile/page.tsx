@@ -9,7 +9,7 @@ import type { Metadata } from 'next';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Mon Profil | CulturaPulse',
+  title: 'Mon Profil | Worldwide Cultural Heritage',
 };
 
 interface Props {

@@ -54,8 +54,8 @@ export default function Header() {
           <Link href={l('/')} className="flex items-center group relative">
             <div className="absolute -inset-1 bg-gradient-to-r from-neon/0 via-neon/20 to-purple-500/0 rounded-lg blur opacity-0 group-hover:opacity-100 transition duration-500" />
             <span className="font-montserrat text-2xl font-bold relative">
-              <span className="bg-clip-text text-transparent bg-gradient-to-r from-white to-white/80">Cultura</span>
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-neon via-neon to-teal-300 group-hover:from-neon group-hover:to-purple-500 transition-all duration-500">Pulse</span>
+              <span className="bg-clip-text text-transparent bg-gradient-to-r from-white to-white/80">Worldwide </span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-neon via-neon to-teal-300 group-hover:from-neon group-hover:to-purple-500 transition-all duration-500">Cultural Heritage</span>
             </span>
           </Link>
 
@@ -91,6 +91,7 @@ export default function Header() {
                 </button>
                 <Link
                   href={l('/profile')}
+                  data-cy="user-menu"
                   className="flex items-center gap-2 px-3 py-2 rounded-lg text-pur/70 hover:text-neon hover:bg-secondaire/40 transition-all"
                 >
                   {session.user?.image ? (

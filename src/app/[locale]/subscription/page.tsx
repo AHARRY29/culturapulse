@@ -5,8 +5,8 @@ import { Sparkles, Check, Zap, Globe, Music, Shirt, Users, Crown } from 'lucide-
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Abonnement VIP | CulturaPulse',
-  description: 'Débloquez toutes les fonctionnalités premium de CulturaPulse avec l\'abonnement VIP.',
+  title: 'Abonnement VIP | Worldwide Cultural Heritage',
+  description: 'Débloquez toutes les fonctionnalités premium de Worldwide Cultural Heritage avec l\'abonnement VIP.',
 };
 
 interface Props { params: { locale: string } }
@@ -78,7 +78,7 @@ export default function SubscriptionPage({ params: { locale } }: Props) {
     { q: 'Comment fonctionne l\'abonnement VIP ?', a: 'L\'abonnement est mensuel et sans engagement. Vous pouvez annuler à tout moment depuis votre profil. Le paiement est sécurisé via Stripe.' },
     { q: 'Puis-je essayer VIP gratuitement ?', a: '14 jours d\'essai gratuit sont offerts pour tout premier abonnement VIP. Aucune carte bancaire requise pendant l\'essai.' },
     { q: 'Que se passe-t-il si j\'annule ?', a: 'Vous gardez l\'accès VIP jusqu\'à la fin de la période payée. Ensuite, votre compte revient automatiquement au plan Gratuit.' },
-    { q: 'Les paiements sont-ils sécurisés ?', a: 'Oui, tous les paiements passent par Stripe, le standard de l\'industrie. CulturaPulse ne stocke jamais vos informations bancaires.' },
+    { q: 'Les paiements sont-ils sécurisés ?', a: 'Oui, tous les paiements passent par Stripe, le standard de l\'industrie. Worldwide Cultural Heritage ne stocke jamais vos informations bancaires.' },
   ];
 
   return (
@@ -89,7 +89,7 @@ export default function SubscriptionPage({ params: { locale } }: Props) {
         <div className="relative max-w-3xl mx-auto px-6">
           <div className="inline-flex items-center gap-2 bg-gradient-to-r from-neon/20 to-purple-500/20 border border-neon/20 rounded-full px-4 py-1.5 mb-6 text-neon text-sm">
             <Crown className="w-4 h-4" />
-            Abonnements CulturaPulse
+            Abonnements Worldwide Cultural Heritage
           </div>
           <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
             Débloquez votre{' '}

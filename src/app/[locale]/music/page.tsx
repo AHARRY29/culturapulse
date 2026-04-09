@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Musique Mondiale — CulturaPulse',
+  title: 'Musique Mondiale — Worldwide Cultural Heritage',
   description: 'Explorez les scènes musicales de 195 pays. Playlists personnalisées par IA.',
 };
 
@@ -188,7 +188,7 @@ export default function MusicPage({ params: { locale } }: { params: { locale: st
             Laisse l&apos;IA créer ta playlist parfaite
           </h2>
           <p className="text-pur/50 mb-8 max-w-2xl mx-auto">
-            Dis-nous tes humeurs, tes artistes favoris et l&apos;occasion — CulturaPulse génère une playlist 100% personnalisée en quelques secondes.
+            Dis-nous tes humeurs, tes artistes favoris et l&apos;occasion — Worldwide Cultural Heritage génère une playlist 100% personnalisée en quelques secondes.
           </p>
           <Link
             href={`/${locale}/ai`}

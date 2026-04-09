@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "culturapulse",
+  "name": "worldwide-cultural-heritage",
   "version": "2.0.0",
   "private": true,
   "scripts": {
@@ -15,7 +15,7 @@
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:migrate:prod": "prisma migrate deploy",
-    "db:seed": "ts-node --compiler-options '{\"module\":\"CommonJS\"}' prisma/seed.ts",
+    "db:seed": "npx ts-node --compiler-options '{\"module\":\"CommonJS\"}' prisma/seed.ts",
     "db:studio": "prisma studio",
     "setup": "prisma generate && prisma db push",
     "test": "vitest run",
@@ -94,5 +94,5 @@
     "tailwindcss": "^3.3.0",
     "vitest": "^4.0.18"
   },
-  "description": "CulturaPulse - Réseau social culturel avec IA"
+  "description": "Worldwide Cultural Heritage - Réseau social culturel mondial avec IA"
 }

@@ -18,7 +18,7 @@ const PLAN_PRICES = {
 // Configuration des plans
 export const PLANS_CONFIG = {
   pro: {
-    name: 'CulturaPulse Pro',
+    name: 'Worldwide Cultural Heritage Pro',
     price: 9.99,
     currency: 'eur',
     interval: 'month',
@@ -30,7 +30,7 @@ export const PLANS_CONFIG = {
     ]
   },
   vip: {
-    name: 'CulturaPulse VIP',
+    name: 'Worldwide Cultural Heritage VIP',
     price: 19.99,
     currency: 'eur', 
     interval: 'month',

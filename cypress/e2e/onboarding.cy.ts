@@ -1,5 +1,5 @@
 /**
- * Tests E2E pour l'onboarding CulturaPulse
+ * Tests E2E pour l'onboarding Worldwide Cultural Heritage
  */
 
 describe('Onboarding', () => {

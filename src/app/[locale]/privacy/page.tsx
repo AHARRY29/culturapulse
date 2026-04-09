@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { Shield, Lock, Eye, Database, Trash2, Mail } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Confidentialité | CulturaPulse',
-  description: 'Politique de confidentialité de CulturaPulse — vos données vous appartiennent.',
+  title: 'Confidentialité | Worldwide Cultural Heritage',
+  description: 'Politique de confidentialité de Worldwide Cultural Heritage — vos données vous appartiennent.',
 };
 
 export default function PrivacyPage() {
@@ -51,7 +51,7 @@ export default function PrivacyPage() {
           <h1 className="text-4xl font-bold text-white mb-4">Politique de Confidentialité</h1>
           <p className="text-pur/60">Dernière mise à jour : Mars 2026</p>
           <p className="text-pur/60 mt-3 text-sm">
-            Chez CulturaPulse, la vie privée est une valeur, pas une case à cocher.
+            Chez Worldwide Cultural Heritage, la vie privée est une valeur, pas une case à cocher.
           </p>
         </div>
 

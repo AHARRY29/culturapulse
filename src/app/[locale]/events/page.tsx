@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: 'Événements Culturels | CulturaPulse',
+    title: 'Événements Culturels | Worldwide Cultural Heritage',
     description: 'Découvrez les événements culturels les plus inspirants — musique, mode, art, traditions.',
   };
 }

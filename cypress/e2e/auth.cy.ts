@@ -1,5 +1,5 @@
 /**
- * Tests E2E pour l'authentification CulturaPulse
+ * Tests E2E pour l'authentification Worldwide Cultural Heritage
  */
 
 describe('Authentification', () => {
@@ -19,7 +19,7 @@ describe('Authentification', () => {
   it('devrait se connecter avec des identifiants valides', () => {
     cy.visit('/auth/login');
     
-    cy.get('[data-cy="email-input"]').type('demo1@culturapulse.com');
+    cy.get('[data-cy="email-input"]').type('demo1@worldwide-cultural-heritage.com');
     cy.get('[data-cy="password-input"]').type('demo123');
     cy.get('[data-cy="login-button"]').click();
     
