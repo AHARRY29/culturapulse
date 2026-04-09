@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { getAuthOptions } from '@/lib/auth-helper';
 import prisma from '@/lib/prisma';
+import { emitToFeed } from '@/lib/socket-server';
 
 // POST - Ajouter un like à un post
 export async function POST(
@@ -65,6 +66,7 @@ export async function POST(
       }
     });
 
+    emitToFeed('post_liked', { postId: id, userId: session.user.id, likeCount, liked: true });
     return NextResponse.json({
       success: true,
       data: {
@@ -130,6 +132,7 @@ export async function DELETE(
       }
     });
 
+    emitToFeed('post_liked', { postId: id, userId: session.user.id, likeCount, liked: false });
     return NextResponse.json({
       success: true,
       data: {

@@ -1,5 +1,5 @@
 /**
- * Service d'analytics pour CulturaPulse
+ * Service d'analytics pour Worldwide Cultural Heritage
  * Collecte et analyse les données de performance des créateurs
  */
 

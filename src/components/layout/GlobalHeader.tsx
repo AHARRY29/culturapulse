@@ -91,10 +91,10 @@ export default function GlobalHeader() {
           <div className="flex items-center space-x-4">
             <Link href={`/${locale}/dashboard`} className="flex items-center space-x-3">
               <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-pink-600 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">CP</span>
+                <span className="text-white font-bold text-sm">WCH</span>
               </div>
               <span className="text-xl font-bold text-gray-900 dark:text-white hidden sm:block">
-                CulturaPulse
+                Worldwide Cultural Heritage
               </span>
             </Link>
           </div>

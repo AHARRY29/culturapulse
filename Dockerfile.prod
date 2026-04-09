@@ -1,81 +1,78 @@
-# 🐳 Production Dockerfile pour CulturaPulse
-# Multi-stage build optimisé pour la production
+# CulturaPulse — Production Dockerfile
+# Multi-stage build optimisé : deps → builder → runner
+# ─────────────────────────────────────────────────────
 
-# Stage 1: Build dependencies
+# ────────────────────────────────
+# Stage 1 : Dépendances
+# ────────────────────────────────
 FROM node:20-alpine AS deps
 WORKDIR /app
 
-# Install dependencies based on the preferred package manager
-COPY package.json package-lock.json* ./
-RUN \
-  if [ -f package-lock.json ]; then npm ci --only=production; \
-  else echo "Lockfile not found." && exit 1; \
-  fi
+# Vérification du lockfile
+COPY package.json package-lock.json ./
+RUN if [ ! -f package-lock.json ]; then echo "package-lock.json manquant" && exit 1; fi
+RUN npm ci --omit=dev
 
-# Stage 2: Build the application
+# ────────────────────────────────
+# Stage 2 : Build Next.js
+# ────────────────────────────────
 FROM node:20-alpine AS builder
 WORKDIR /app
 
-# Copy dependencies
+# Copie des dépendances complètes pour le build
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Set production environment
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
-# Build the application
-RUN npm run build
+# Génération du client Prisma + build Next.js standalone
+RUN npx prisma generate && npm run build
 
-# Stage 3: Production runtime
+# ────────────────────────────────
+# Stage 3 : Image de production
+# ────────────────────────────────
 FROM node:20-alpine AS runner
 WORKDIR /app
 
-# Create non-root user for security
-RUN addgroup --system --gid 1001 nodejs && \
-    adduser --system --uid 1001 nextjs
-
-# Set production environment
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
 
-# Install dumb-init for proper signal handling
-RUN apk add --no-cache dumb-init
+# Utilitaires système
+RUN apk add --no-cache dumb-init curl
 
-# Copy built application
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
+# Utilisateur non-root pour la sécurité
+RUN addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 nextjs
 
-# Copy Prisma schema and generated client
-COPY --from=builder /app/prisma ./prisma
-COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
-COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
+# Copie du build standalone (inclut server.js + node_modules optimisés)
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
-# Copy startup scripts
-COPY --from=builder /app/scripts/startup.sh ./scripts/
+# Prisma schema + client généré
+COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/.prisma ./node_modules/.prisma
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@prisma ./node_modules/@prisma
+
+# Scripts
+COPY --from=builder --chown=nextjs:nodejs /app/scripts/startup.sh ./scripts/startup.sh
+COPY --from=builder --chown=nextjs:nodejs /app/scripts/healthcheck.js ./scripts/healthcheck.js
 RUN chmod +x ./scripts/startup.sh
 
-# Install production dependencies only
-RUN npm ci --only=production && npm cache clean --force
-
-# Create necessary directories
+# Répertoires pour logs / uploads
 RUN mkdir -p /app/logs /app/uploads && \
     chown -R nextjs:nodejs /app/logs /app/uploads
 
-# Switch to non-root user
 USER nextjs
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=60s --retries=3 \
-  CMD node healthcheck.js
+# Health check via probe Node.js léger
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD node scripts/healthcheck.js
 
-# Expose port
 EXPOSE 3000
 
-# Use dumb-init to handle signals properly
 ENTRYPOINT ["dumb-init", "--"]
-
-# Start the application
 CMD ["./scripts/startup.sh"]

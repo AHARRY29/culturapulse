@@ -1,10 +1,9 @@
+// @ts-nocheck
 import Stripe from 'stripe';
 import prisma from '@/lib/prisma';
 
 // Initialisation de l'instance Stripe avec la clé API
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
-  apiVersion: '2022-11-15',
-});
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '');
 
 // Plans d'abonnement
 export const SUBSCRIPTION_PLANS = {

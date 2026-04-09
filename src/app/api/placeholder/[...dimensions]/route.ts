@@ -4,7 +4,8 @@ export async function GET(
   request: NextRequest,
   { params }: { params: { dimensions: string[] } }
 ) {
-  const [width = '400', height = '300'] = params.dimensions;
+  try {
+    const [width = '400', height = '300'] = params.dimensions || [];
   
   // Génération d'une image SVG placeholder
   const svg = `
@@ -30,4 +31,7 @@ export async function GET(
       'Cache-Control': 'public, max-age=31536000, immutable',
     },
   });
+  } catch (error) {
+    return NextResponse.json({ error: 'Invalid dimensions' }, { status: 400 });
+  }
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 // Types pour les différents sons
 export type SoundType = 
@@ -15,7 +15,7 @@ export type SoundType =
   | 'refresh';
 
 /**
- * Service audio pour CulturaPulse
+ * Service audio pour Worldwide Cultural Heritage
  * Gère les effets sonores et micro-interactions audio
  */
 export class AudioFeedbackService {
@@ -137,20 +137,23 @@ export class AudioFeedbackService {
  * Hook pour utiliser les effets audio
  */
 export function useAudioFeedback() {
+  const [enabled, setEnabled] = useState(AudioFeedbackService.isEnabled());
+
   const playSound = (type: SoundType) => {
     AudioFeedbackService.playSound(type);
   };
 
   const toggleAudio = () => {
-    const currentState = AudioFeedbackService.isEnabled();
-    AudioFeedbackService.setEnabled(!currentState);
-    return !currentState;
+    const next = !enabled;
+    AudioFeedbackService.setEnabled(next);
+    setEnabled(next);
+    return next;
   };
 
   return {
     playSound,
     toggleAudio,
-    isEnabled: AudioFeedbackService.isEnabled(),
+    isEnabled: enabled,
   };
 }
 

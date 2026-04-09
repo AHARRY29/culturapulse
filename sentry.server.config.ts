@@ -15,11 +15,11 @@ Sentry.init({
   beforeSend(event, hint) {
     // Filter out some errors we don't care about
     if (event.exception) {
-      const error = hint.originalException;
-      if (error && error.message) {
+      const error = hint.originalException as Error | undefined;
+      if (error && typeof error === 'object' && 'message' in error) {
         // Skip network errors
-        if (error.message.includes('Network Error') || 
-            error.message.includes('fetch')) {
+        if (error.message?.includes('Network Error') || 
+            error.message?.includes('fetch')) {
           return null;
         }
       }

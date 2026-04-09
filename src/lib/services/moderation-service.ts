@@ -1,5 +1,5 @@
 /**
- * Service de modération automatique pour CulturaPulse
+ * Service de modération automatique pour Worldwide Cultural Heritage
  * Détecte contenu inapproprié, spam, et violations de politique
  */
 

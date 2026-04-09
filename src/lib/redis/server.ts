@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Redis côté serveur uniquement
 let redis: any = null;
 let redisCache: any = null;

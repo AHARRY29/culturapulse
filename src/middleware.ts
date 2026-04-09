@@ -1,6 +1,6 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
-import { locales, defaultLocale, getLocaleFromHeaders } from './lib/i18n/config';
+import { locales, defaultLocale } from './i18n';
 
 // Configuration du middleware i18n
 const intlMiddleware = createMiddleware({
@@ -9,7 +9,7 @@ const intlMiddleware = createMiddleware({
   localePrefix: 'always'
 });
 
-// Middleware personnalisé pour CulturaPulse
+// Middleware personnalisé pour Worldwide Cultural Heritage
 export default async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   
@@ -27,8 +27,15 @@ export default async function middleware(request: NextRequest) {
 
   // Détection intelligente de la langue
   if (pathname === '/') {
-    const acceptLanguage = request.headers.get('accept-language');
-    const detectedLocale = getLocaleFromHeaders(acceptLanguage);
+    const acceptLanguage = request.headers.get('accept-language') || '';
+    let detectedLocale = defaultLocale;
+    
+    // Simple locale detection based on accept-language
+    if (acceptLanguage.includes('en')) {
+      detectedLocale = 'en';
+    } else if (acceptLanguage.includes('fr')) {
+      detectedLocale = 'fr';
+    }
     
     // Rediriger vers la langue détectée
     return NextResponse.redirect(
@@ -41,7 +48,7 @@ export default async function middleware(request: NextRequest) {
   
   if (response) {
     // Ajouter des headers personnalisés
-    response.headers.set('X-App-Name', 'CulturaPulse');
+    response.headers.set('X-App-Name', 'Worldwide Cultural Heritage');
     response.headers.set('X-App-Version', '2.0.0');
     
     // Cache control pour les pages statiques

@@ -9,7 +9,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
@@ -60,6 +60,10 @@ model User {
   // Notifications
   notifications   Notification[]
   notificationPrefs NotificationPreference?
+  // GDPR
+  consents             Consent[]
+  dataExportRequests   DataExportRequest[]
+  dataDeletionRequests DataDeletionRequest[]
 }
 
 model UserPreference {
@@ -270,4 +274,52 @@ model NotificationPreference {
   types       String   @default("[\"like\",\"comment\",\"follow\",\"mention\"]")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  locale    String   @default("fr")
+  createdAt DateTime @default(now())
+
+  @@index([email])
+}
+
+model Consent {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  granted   Boolean
+  timestamp DateTime @default(now())
+  ipAddress String?
+
+  @@index([userId, type])
+}
+
+model DataExportRequest {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status      String    @default("pending")
+  requestedAt DateTime  @default(now())
+  completedAt DateTime?
+  downloadUrl String?
+
+  @@index([userId, status])
+}
+
+model DataDeletionRequest {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status       String    @default("pending")
+  requestedAt  DateTime  @default(now())
+  scheduledFor DateTime?
+  completedAt  DateTime?
+
+  @@index([userId, status])
 }

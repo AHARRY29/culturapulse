@@ -1,5 +1,5 @@
 /**
- * Middlewares de sécurité pour les APIs CulturaPulse
+ * Middlewares de sécurité pour les APIs Worldwide Cultural Heritage
  */
 
 import { NextRequest, NextResponse } from 'next/server';

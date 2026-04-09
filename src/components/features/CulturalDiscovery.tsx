@@ -1,474 +1,305 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { useTranslations } from 'next-intl';
-import Image from 'next/image';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  GlobeAltIcon, 
-  HeartIcon, 
-  ShareIcon,
-  PlayIcon,
-  SparklesIcon,
-  MapPinIcon,
-  UsersIcon
-} from '@heroicons/react/24/outline';
-import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Globe, Heart, Share2, Sparkles, MapPin, RefreshCw, Loader2 } from 'lucide-react';
 
-interface CulturalContent {
-  id: string;
-  type: 'music' | 'fashion' | 'art' | 'food' | 'tradition';
+interface CulturalItem {
   title: string;
+  culture?: string;
+  country?: string;
   description: string;
-  country: string;
-  region: string;
-  imageUrl: string;
-  videoUrl?: string;
-  audioUrl?: string;
-  tags: string[];
-  likes: number;
-  isLiked: boolean;
-  culturalContext: {
-    history: string;
-    significance: string;
-    modernInfluence: string;
-  };
-  relatedContent: string[];
-  contributors: {
-    name: string;
-    role: string;
-    avatar: string;
-  }[];
+  type?: string;
+  significance?: string;
+  modernInfluence?: string;
 }
 
-interface CulturalDiscoveryProps {
-  userLocation?: string;
-  userLanguage?: string;
-  interests?: string[];
-}
+const CULTURE_IMAGES: Record<string, string> = {
+  africaine: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=600&auto=format',
+  japonaise: 'https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=600&auto=format',
+  brésilienne: 'https://images.unsplash.com/photo-1483729558449-99ef09a8c325?w=600&auto=format',
+  indienne: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=600&auto=format',
+  coréenne: 'https://images.unsplash.com/photo-1548115184-bc6544d06a58?w=600&auto=format',
+  mexicaine: 'https://images.unsplash.com/photo-1518638150340-f706e86654de?w=600&auto=format',
+  arabe: 'https://images.unsplash.com/photo-1578895101408-1a36b834405b?w=600&auto=format',
+  nordique: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=600&auto=format',
+  default: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&auto=format',
+};
 
-export default function CulturalDiscovery({
-  userLocation = 'France',
-  userLanguage = 'fr',
-  interests = []
-}: CulturalDiscoveryProps) {
-  const t = useTranslations();
-  const [selectedContent, setSelectedContent] = useState<CulturalContent | null>(null);
-  const [discoveryMode, setDiscoveryMode] = useState<'nearby' | 'trending' | 'personalized' | 'random'>('personalized');
-  const [culturalContent, setCulturalContent] = useState<CulturalContent[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [likedContent, setLikedContent] = useState<Set<string>>(new Set());
+const TYPE_COLORS: Record<string, string> = {
+  music: 'bg-neon/10 text-neon',
+  fashion: 'bg-purple-500/10 text-purple-300',
+  art: 'bg-yellow-500/10 text-yellow-300',
+  tradition: 'bg-teal-500/10 text-teal-300',
+  food: 'bg-orange-500/10 text-orange-300',
+};
 
-  // Simulation de données culturelles
-  useEffect(() => {
-    const mockContent: CulturalContent[] = [
-      {
-        id: '1',
-        type: 'music',
-        title: 'Afrobeat Fusion',
-        description: 'Fusion moderne entre rythmes africains traditionnels et jazz contemporain',
-        country: 'Nigeria',
-        region: 'Lagos',
-        imageUrl: '/api/placeholder/400/300',
-        audioUrl: '/audio/afrobeat-sample.mp3',
-        tags: ['afrobeat', 'jazz', 'fusion', 'nigeria'],
-        likes: 1247,
-        isLiked: false,
-        culturalContext: {
-          history: 'L\'Afrobeat est né dans les années 1960 avec Fela Kuti',
-          significance: 'Expression de résistance et d\'identité culturelle',
-          modernInfluence: 'Influence majeure sur la musique pop mondiale actuelle'
-        },
-        relatedContent: ['2', '3'],
-        contributors: [
-          { name: 'Burna Boy', role: 'Artiste', avatar: '/avatars/burna.jpg' },
-          { name: 'Wizkid', role: 'Collaborateur', avatar: '/avatars/wizkid.jpg' }
-        ]
-      },
-      {
-        id: '2',
-        type: 'fashion',
-        title: 'Wax Contemporain',
-        description: 'Réinterprétation moderne des tissus wax africains',
-        country: 'Côte d\'Ivoire',
-        region: 'Abidjan',
-        imageUrl: '/api/placeholder/400/300',
-        tags: ['wax', 'fashion', 'african', 'contemporary'],
-        likes: 892,
-        isLiked: false,
-        culturalContext: {
-          history: 'Les tissus wax, héritage de l\'époque coloniale réapproprié',
-          significance: 'Symbole d\'identité et de fierté africaine',
-          modernInfluence: 'Présence croissante dans la haute couture internationale'
-        },
-        relatedContent: ['1', '4'],
-        contributors: [
-          { name: 'Stella Jean', role: 'Designer', avatar: '/avatars/stella.jpg' }
-        ]
-      },
-      {
-        id: '3',
-        type: 'art',
-        title: 'Street Art Méditerranéen',
-        description: 'Art urbain inspiré des cultures méditerranéennes',
-        country: 'Espagne',
-        region: 'Barcelone',
-        imageUrl: '/api/placeholder/400/300',
-        tags: ['street-art', 'mediterranean', 'urban', 'culture'],
-        likes: 654,
-        isLiked: false,
-        culturalContext: {
-          history: 'Mouvement né de la fusion des cultures méditerranéennes',
-          significance: 'Expression de la diversité culturelle urbaine',
-          modernInfluence: 'Influence sur l\'art contemporain européen'
-        },
-        relatedContent: ['1', '2'],
-        contributors: [
-          { name: 'Aryz', role: 'Artiste', avatar: '/avatars/aryz.jpg' }
-        ]
-      }
-    ];
+const MODES = [
+  { key: 'personalized', label: 'Pour vous', icon: Sparkles },
+  { key: 'trending', label: 'Tendances', icon: Globe },
+  { key: 'random', label: 'Aléatoire', icon: RefreshCw },
+];
 
-    // Simulation d'un délai de chargement
-    setTimeout(() => {
-      setCulturalContent(mockContent);
-      setIsLoading(false);
-    }, 1000);
-  }, [discoveryMode]);
+const GENRE_PRESETS: Record<string, string[]> = {
+  personalized: ['afrobeats', 'hip-hop', 'jazz'],
+  trending: ['k-pop', 'reggaeton', 'electronic'],
+  random: ['flamenco', 'cumbia', 'folk'],
+};
 
-  const handleLike = (contentId: string) => {
-    setLikedContent(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(contentId)) {
-        newSet.delete(contentId);
-      } else {
-        newSet.add(contentId);
-      }
-      return newSet;
-    });
+export default function CulturalDiscovery() {
+  const [mode, setMode] = useState('personalized');
+  const [items, setItems] = useState<CulturalItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [liked, setLiked] = useState<Set<number>>(new Set());
+  const [selected, setSelected] = useState<CulturalItem | null>(null);
 
-    // Mettre à jour le contenu
-    setCulturalContent(prev => 
-      prev.map(content => 
-        content.id === contentId 
-          ? { 
-              ...content, 
-              likes: likedContent.has(contentId) ? content.likes - 1 : content.likes + 1,
-              isLiked: !likedContent.has(contentId)
-            }
-          : content
-      )
-    );
-  };
-
-  const handleShare = (content: CulturalContent) => {
-    if (navigator.share) {
-      navigator.share({
-        title: content.title,
-        text: content.description,
-        url: window.location.href
+  const fetchDiscoveries = useCallback(async (currentMode: string) => {
+    setLoading(true);
+    setItems([]);
+    try {
+      const genres = GENRE_PRESETS[currentMode] || GENRE_PRESETS.personalized;
+      const params = new URLSearchParams({
+        type: 'cultural',
+        genres: genres.join(','),
+        locale: 'fr',
       });
+      const res = await fetch(`/api/ai/recommendations?${params}`);
+      const data = await res.json();
+      if (data.discoveries && Array.isArray(data.discoveries)) {
+        setItems(data.discoveries);
+      } else if (data.items && Array.isArray(data.items)) {
+        setItems(data.items);
+      }
+    } catch {
+      // Fallback to static content if AI unavailable
+      setItems([
+        {
+          title: 'Afrobeat Fusion',
+          country: 'Nigeria',
+          culture: 'africaine',
+          type: 'music',
+          description: 'Fusion moderne entre rythmes africains traditionnels et jazz contemporain. Né avec Fela Kuti dans les années 60, le mouvement continue d\'influencer la pop mondiale.',
+        },
+        {
+          title: 'Wax Contemporain',
+          country: 'Côte d\'Ivoire',
+          culture: 'africaine',
+          type: 'fashion',
+          description: 'Réinterprétation moderne des tissus wax africains par la nouvelle génération de créateurs. Symbole de fierté et d\'identité culturelle reinventée.',
+        },
+        {
+          title: 'Manga & Culture Pop Japonaise',
+          country: 'Japon',
+          culture: 'japonaise',
+          type: 'art',
+          description: 'Le manga est bien plus qu\'un genre artistique — c\'est le reflet de la société japonaise, de ses codes, de ses peurs et de ses aspirations.',
+        },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchDiscoveries(mode);
+  }, [mode, fetchDiscoveries]);
+
+  const getImage = (item: CulturalItem) => {
+    const cultureKey = item.culture?.toLowerCase() || '';
+    for (const [key, url] of Object.entries(CULTURE_IMAGES)) {
+      if (cultureKey.includes(key)) return url;
+    }
+    return CULTURE_IMAGES.default;
+  };
+
+  const handleShare = (item: CulturalItem) => {
+    if (navigator.share) {
+      navigator.share({ title: item.title, text: item.description, url: window.location.href });
     } else {
-      // Fallback pour les navigateurs sans support
       navigator.clipboard.writeText(window.location.href);
     }
   };
 
-  const discoveryModes = [
-    { key: 'personalized', label: 'Pour vous', icon: SparklesIcon },
-    { key: 'nearby', label: 'Près de vous', icon: MapPinIcon },
-    { key: 'trending', label: 'Tendances', icon: UsersIcon },
-    { key: 'random', label: 'Découverte', icon: GlobeAltIcon }
-  ];
+  return (
+    <div className="space-y-6">
+      {/* Mode tabs */}
+      <div className="flex gap-2">
+        {MODES.map(({ key, label, icon: Icon }) => (
+          <button
+            key={key}
+            onClick={() => setMode(key)}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+              mode === key
+                ? 'bg-neon/10 text-neon border border-neon/20'
+                : 'text-pur/60 hover:text-white hover:bg-white/5 border border-transparent'
+            }`}
+          >
+            <Icon className="w-4 h-4" />
+            {label}
+          </button>
+        ))}
+        <button
+          onClick={() => fetchDiscoveries(mode)}
+          className="ml-auto flex items-center gap-1.5 text-xs text-pur/40 hover:text-neon transition-colors px-3"
+        >
+          <RefreshCw className="w-3.5 h-3.5" />
+          Rafraîchir
+        </button>
+      </div>
 
-  if (isLoading) {
-    return (
-      <div className="space-y-6">
-        <div className="flex space-x-4 mb-6">
-          {[1, 2, 3, 4].map(i => (
-            <div key={i} className="animate-pulse bg-gray-300 dark:bg-gray-700 rounded-lg h-10 w-24"></div>
-          ))}
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[1, 2, 3, 4, 5, 6].map(i => (
+      {/* Loading skeletons */}
+      {loading && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {[1, 2, 3].map(i => (
             <div key={i} className="animate-pulse">
-              <div className="bg-gray-300 dark:bg-gray-700 rounded-lg h-48 mb-4"></div>
-              <div className="bg-gray-300 dark:bg-gray-700 rounded h-4 mb-2"></div>
-              <div className="bg-gray-300 dark:bg-gray-700 rounded h-3 w-3/4"></div>
+              <div className="bg-secondaire rounded-2xl h-52 mb-3" />
+              <div className="bg-secondaire rounded h-4 w-3/4 mb-2" />
+              <div className="bg-secondaire rounded h-3 w-1/2" />
             </div>
           ))}
         </div>
-      </div>
-    );
-  }
+      )}
 
-  return (
-    <div className="space-y-6">
-      {/* Modes de découverte */}
-      <div className="flex flex-wrap gap-2 mb-6">
-        {discoveryModes.map(mode => (
-          <button
-            key={mode.key}
-            onClick={() => setDiscoveryMode(mode.key as any)}
-            className={`
-              flex items-center space-x-2 px-4 py-2 rounded-lg font-medium transition-all duration-200
-              ${discoveryMode === mode.key
-                ? 'bg-purple-600 text-white shadow-lg'
-                : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
-              }
-            `}
-          >
-            <mode.icon className="h-4 w-4" />
-            <span>{mode.label}</span>
-          </button>
-        ))}
-      </div>
-
-      {/* Grille de contenu culturel */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <AnimatePresence>
-          {culturalContent.map((content, index) => (
-            <motion.div
-              key={content.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ delay: index * 0.1 }}
-              className="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300"
+      {/* Cards grid */}
+      {!loading && items.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {items.map((item, i) => (
+            <div
+              key={i}
+              className="group bg-secondaire rounded-2xl border border-white/5 overflow-hidden hover:border-neon/20 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-neon/5"
             >
-              {/* Image principale */}
-              <div className="relative h-48 bg-gray-200 dark:bg-gray-700">
-                <Image
-                  src={content.imageUrl}
-                  alt={content.title}
-                  fill
-                  className="object-cover"
+              {/* Image */}
+              <div className="relative h-44 overflow-hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={getImage(item)}
+                  alt={item.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                
-                {/* Badge de type */}
+                <div className="absolute inset-0 bg-gradient-to-t from-charbon/80 via-transparent to-transparent" />
+
+                {/* Badges */}
                 <div className="absolute top-3 left-3">
-                  <span className="bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded-full">
-                    {content.type}
-                  </span>
+                  {item.type && (
+                    <span className={`text-xs px-2 py-1 rounded-full font-medium backdrop-blur-sm ${TYPE_COLORS[item.type] || TYPE_COLORS.art}`}>
+                      {item.type}
+                    </span>
+                  )}
                 </div>
-
-                {/* Localisation */}
-                <div className="absolute top-3 right-3 flex items-center space-x-1 bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded-full">
-                  <MapPinIcon className="h-3 w-3" />
-                  <span>{content.country}</span>
+                <div className="absolute top-3 right-3">
+                  {(item.country || item.culture) && (
+                    <span className="flex items-center gap-1 text-xs bg-black/50 text-white px-2 py-1 rounded-full backdrop-blur-sm">
+                      <MapPin className="w-3 h-3" />
+                      {item.country || item.culture}
+                    </span>
+                  )}
                 </div>
+              </div>
 
-                {/* Bouton play pour contenu audio/vidéo */}
-                {(content.audioUrl || content.videoUrl) && (
-                  <button className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-30 hover:bg-opacity-50 transition-all duration-200">
-                    <PlayIcon className="h-12 w-12 text-white" />
+              {/* Content */}
+              <div className="p-4">
+                <h3 className="text-white font-semibold text-sm mb-1.5 line-clamp-1">{item.title}</h3>
+                <p className="text-pur/60 text-xs leading-relaxed line-clamp-3">{item.description}</p>
+
+                {/* Actions */}
+                <div className="flex items-center justify-between mt-4">
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={() => setLiked(prev => {
+                        const n = new Set(prev);
+                        n.has(i) ? n.delete(i) : n.add(i);
+                        return n;
+                      })}
+                      className="flex items-center gap-1.5 text-xs text-pur/50 hover:text-red-400 transition-colors"
+                    >
+                      <Heart className={`w-4 h-4 ${liked.has(i) ? 'fill-red-500 text-red-500' : ''}`} />
+                    </button>
+                    <button
+                      onClick={() => handleShare(item)}
+                      className="text-pur/50 hover:text-neon transition-colors"
+                    >
+                      <Share2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <button
+                    onClick={() => setSelected(item)}
+                    className="text-xs text-neon hover:text-teal-300 transition-colors font-medium"
+                  >
+                    En savoir plus →
                   </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Empty state */}
+      {!loading && items.length === 0 && (
+        <div className="text-center py-16 text-pur/40">
+          <Globe className="w-12 h-12 mx-auto mb-4 opacity-30" />
+          <p>Aucun contenu disponible. Vérifiez votre connexion.</p>
+        </div>
+      )}
+
+      {/* Detail modal */}
+      {selected && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+          onClick={() => setSelected(null)}
+        >
+          <div
+            className="bg-secondaire rounded-2xl border border-white/10 max-w-lg w-full max-h-[85vh] overflow-y-auto shadow-2xl"
+            onClick={e => e.stopPropagation()}
+          >
+            {/* Header image */}
+            <div className="relative h-52">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={getImage(selected)} alt={selected.title} className="w-full h-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-secondaire via-transparent to-transparent" />
+              <button
+                onClick={() => setSelected(null)}
+                className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center bg-black/50 rounded-full text-white hover:bg-black/80 transition-colors"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="p-6">
+              <div className="flex items-start justify-between gap-4 mb-4">
+                <h2 className="text-xl font-bold text-white">{selected.title}</h2>
+                {(selected.country || selected.culture) && (
+                  <span className="shrink-0 flex items-center gap-1 text-xs text-teal-400 bg-teal-500/10 px-3 py-1 rounded-full">
+                    <MapPin className="w-3 h-3" />
+                    {selected.country || selected.culture}
+                  </span>
                 )}
               </div>
 
-              {/* Contenu */}
-              <div className="p-4">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                  {content.title}
-                </h3>
-                
-                <p className="text-gray-600 dark:text-gray-400 text-sm mb-3 line-clamp-2">
-                  {content.description}
-                </p>
+              <p className="text-pur/70 text-sm leading-relaxed mb-5">{selected.description}</p>
 
-                {/* Tags */}
-                <div className="flex flex-wrap gap-1 mb-3">
-                  {content.tags.slice(0, 3).map(tag => (
-                    <span
-                      key={tag}
-                      className="bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 text-xs px-2 py-1 rounded-full"
-                    >
-                      #{tag}
-                    </span>
-                  ))}
+              {selected.significance && (
+                <div className="mb-4">
+                  <h4 className="text-xs font-semibold text-pur/50 uppercase tracking-wider mb-2">Signification</h4>
+                  <p className="text-sm text-pur/70">{selected.significance}</p>
                 </div>
+              )}
 
-                {/* Actions */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <button
-                      onClick={() => handleLike(content.id)}
-                      className="flex items-center space-x-1 text-gray-600 dark:text-gray-400 hover:text-red-500 transition-colors"
-                    >
-                      {likedContent.has(content.id) ? (
-                        <HeartSolidIcon className="h-5 w-5 text-red-500" />
-                      ) : (
-                        <HeartIcon className="h-5 w-5" />
-                      )}
-                      <span className="text-sm">{content.likes}</span>
-                    </button>
-                    
-                    <button
-                      onClick={() => handleShare(content)}
-                      className="text-gray-600 dark:text-gray-400 hover:text-purple-500 transition-colors"
-                    >
-                      <ShareIcon className="h-5 w-5" />
-                    </button>
-                  </div>
-
-                  <button
-                    onClick={() => setSelectedContent(content)}
-                    className="text-purple-600 dark:text-purple-400 text-sm font-medium hover:underline"
-                  >
-                    En savoir plus
-                  </button>
+              {selected.modernInfluence && (
+                <div className="mb-4">
+                  <h4 className="text-xs font-semibold text-pur/50 uppercase tracking-wider mb-2">Influence moderne</h4>
+                  <p className="text-sm text-pur/70">{selected.modernInfluence}</p>
                 </div>
-              </div>
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </div>
+              )}
 
-      {/* Modal de détail */}
-      <AnimatePresence>
-        {selectedContent && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-75"
-            onClick={() => setSelectedContent(null)}
-          >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-white dark:bg-gray-900 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* En-tête */}
-              <div className="relative h-64 bg-gray-200 dark:bg-gray-700">
-                <Image
-                  src={selectedContent.imageUrl}
-                  alt={selectedContent.title}
-                  fill
-                  className="object-cover"
-                />
-                <button
-                  onClick={() => setSelectedContent(null)}
-                  className="absolute top-4 right-4 bg-black bg-opacity-75 text-white rounded-full p-2 hover:bg-opacity-100 transition-all"
-                >
-                  ✕
-                </button>
-              </div>
-
-              {/* Contenu détaillé */}
-              <div className="p-6">
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                      {selectedContent.title}
-                    </h2>
-                    <div className="flex items-center space-x-2 text-gray-600 dark:text-gray-400">
-                      <MapPinIcon className="h-4 w-4" />
-                      <span>{selectedContent.region}, {selectedContent.country}</span>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center space-x-2">
-                    <button
-                      onClick={() => handleLike(selectedContent.id)}
-                      className="flex items-center space-x-1 px-3 py-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
-                    >
-                      {likedContent.has(selectedContent.id) ? (
-                        <HeartSolidIcon className="h-5 w-5 text-red-500" />
-                      ) : (
-                        <HeartIcon className="h-5 w-5" />
-                      )}
-                      <span>{selectedContent.likes}</span>
-                    </button>
-                    
-                    <button
-                      onClick={() => handleShare(selectedContent)}
-                      className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
-                    >
-                      <ShareIcon className="h-5 w-5" />
-                    </button>
-                  </div>
-                </div>
-
-                <p className="text-gray-700 dark:text-gray-300 mb-6">
-                  {selectedContent.description}
-                </p>
-
-                {/* Contexte culturel */}
-                <div className="space-y-4 mb-6">
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                    Contexte culturel
-                  </h3>
-                  
-                  <div className="space-y-3">
-                    <div>
-                      <h4 className="font-medium text-gray-900 dark:text-white">Histoire</h4>
-                      <p className="text-gray-600 dark:text-gray-400 text-sm">
-                        {selectedContent.culturalContext.history}
-                      </p>
-                    </div>
-                    
-                    <div>
-                      <h4 className="font-medium text-gray-900 dark:text-white">Signification</h4>
-                      <p className="text-gray-600 dark:text-gray-400 text-sm">
-                        {selectedContent.culturalContext.significance}
-                      </p>
-                    </div>
-                    
-                    <div>
-                      <h4 className="font-medium text-gray-900 dark:text-white">Influence moderne</h4>
-                      <p className="text-gray-600 dark:text-gray-400 text-sm">
-                        {selectedContent.culturalContext.modernInfluence}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Contributeurs */}
-                <div className="mb-6">
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
-                    Contributeurs
-                  </h3>
-                  <div className="flex space-x-3">
-                    {selectedContent.contributors.map((contributor, index) => (
-                      <div key={index} className="flex items-center space-x-2">
-                        <div className="w-8 h-8 bg-gray-300 dark:bg-gray-700 rounded-full"></div>
-                        <div>
-                          <p className="text-sm font-medium text-gray-900 dark:text-white">
-                            {contributor.name}
-                          </p>
-                          <p className="text-xs text-gray-600 dark:text-gray-400">
-                            {contributor.role}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Tags */}
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
-                    Tags
-                  </h3>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedContent.tags.map(tag => (
-                      <span
-                        key={tag}
-                        className="bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 text-sm px-3 py-1 rounded-full"
-                      >
-                        #{tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              {selected.type && (
+                <span className={`text-xs px-3 py-1 rounded-full font-medium ${TYPE_COLORS[selected.type] || TYPE_COLORS.art}`}>
+                  {selected.type}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import React from 'react';
 import PreferencesClient from '@/components/preferences/PreferencesClient';
 import { Metadata } from 'next';

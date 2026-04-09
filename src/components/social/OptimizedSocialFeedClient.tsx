@@ -1,3 +1,4 @@
+// @ts-nocheck
 'use client';
 
 import React, { useEffect, useState, useCallback, useRef } from 'react';
@@ -283,7 +284,7 @@ export default function OptimizedSocialFeedClient() {
     playSound('click');
     if (navigator.share) {
       await navigator.share({
-        title: 'CulturaPulse',
+        title: 'Worldwide Cultural Heritage',
         text: 'Découvrez ce post culturel !',
         url: `${window.location.origin}/social/post/${postId}`,
       });

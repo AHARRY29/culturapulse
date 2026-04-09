@@ -2,14 +2,20 @@ import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { headers } from 'next/headers';
 import prisma from '@/lib/prisma';
-import { updateSubscriptionInDatabase } from '@/lib/services/stripe-service';
+import { updateSubscriptionInDatabase } from '@/lib/services/stripe-service/index';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
-  apiVersion: '2022-11-15',
-});
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '');
 
 // Gestionnaire des webhooks Stripe
 export async function POST(request: Request) {
+  // En environnement non-production, ignorer si secrets manquants pour éviter des erreurs en CI/dev
+  if (
+    process.env.NODE_ENV !== 'production' && 
+    (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET)
+  ) {
+    return NextResponse.json({ received: true, skipped: 'stripe webhook disabled (missing secrets)' });
+  }
+
   const body = await request.text();
   const sig = headers().get('Stripe-Signature');
 
@@ -100,16 +106,17 @@ export async function POST(request: Request) {
       // Échec de paiement
       case 'invoice.payment_failed': {
         const invoice = event.data.object as Stripe.Invoice;
+        const subscriptionId = (invoice as any)?.subscription as string | undefined;
         
-        if (invoice.subscription) {
+        if (subscriptionId) {
           // Récupérer l'abonnement
-          const subscription = await stripe.subscriptions.retrieve(invoice.subscription as string);
+          const subscription = await stripe.subscriptions.retrieve(subscriptionId);
           
           // Récupérer le customer
           const customer = await stripe.customers.retrieve(subscription.customer as string);
           
           // Vérifier que le customer n'est pas supprimé et a des metadata
-          const userId = typeof customer !== 'string' && !('deleted' in customer) ? customer.metadata?.userId : undefined;
+          const userId = typeof customer !== 'string' && !('deleted' in customer) ? (customer as Stripe.Customer).metadata?.userId : undefined;
           
           if (userId) {
             // Mettre à jour le statut de l'abonnement via la fonction updateSubscriptionInDatabase

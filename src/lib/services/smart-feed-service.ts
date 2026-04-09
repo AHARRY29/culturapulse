@@ -1,5 +1,5 @@
 /**
- * Service d'algorithme de feed intelligent pour CulturaPulse
+ * Service d'algorithme de feed intelligent pour Worldwide Cultural Heritage
  * Personnalise le contenu basé sur les goûts et comportements utilisateur
  */
 

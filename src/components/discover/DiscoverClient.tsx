@@ -4,7 +4,7 @@ import React from 'react';
 const { useState, useEffect } = React;
 import Image from 'next/image';
 import Link from 'next/link';
-import { Heart, MessageCircle, Share2, Bookmark, Sparkles, Music, Loader, Filter, UserRound, Tag, TrendingUp } from 'lucide-react';
+import { Heart, MessageCircle, Share2, Bookmark, Sparkles, Music, Loader, Filter, User as UserRound, Tag, TrendingUp } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';

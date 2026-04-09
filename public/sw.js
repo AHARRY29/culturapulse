@@ -1,4 +1,4 @@
-// CulturaPulse Service Worker - PWA Support
+// Worldwide Cultural Heritage Service Worker - PWA Support
 const CACHE_NAME = 'culturapulse-v1.0.0';
 const STATIC_CACHE_NAME = 'culturapulse-static-v1.0.0';
 const DYNAMIC_CACHE_NAME = 'culturapulse-dynamic-v1.0.0';

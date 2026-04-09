@@ -43,14 +43,14 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete, onSkip }) =
   const steps: OnboardingStep[] = [
     {
       id: 'welcome',
-      title: 'Bienvenue sur CulturaPulse ! 🎉',
+      title: 'Bienvenue sur Worldwide Cultural Heritage ! 🎉',
       description: 'Découvrez un réseau social culturel intelligent qui vous connecte à la musique et à la mode.',
       component: WelcomeStep
     },
     {
       id: 'profile',
       title: 'Créez votre profil',
-      description: 'Comment souhaitez-vous être appelé sur CulturaPulse ?',
+      description: 'Comment souhaitez-vous être appelé sur Worldwide Cultural Heritage ?',
       component: ProfileStep
     },
     {
@@ -80,7 +80,7 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete, onSkip }) =
     {
       id: 'complete',
       title: 'Prêt à explorer ! ✨',
-      description: 'Votre profil CulturaPulse est configuré. Découvrez votre feed personnalisé !',
+      description: 'Votre profil Worldwide Cultural Heritage est configuré. Découvrez votre feed personnalisé !',
       component: CompleteStep
     }
   ];
@@ -188,7 +188,7 @@ const WelcomeStep: React.FC<{ onNext: () => void }> = ({ onNext }) => (
     <div className="space-y-4">
       <h2 className="text-xl font-semibold text-white">Intelligence Artificielle & Culture</h2>
       <p className="text-gray-300">
-        CulturaPulse utilise l'IA pour vous recommander de la musique personnalisée, 
+        Worldwide Cultural Heritage utilise l'IA pour vous recommander de la musique personnalisée, 
         des looks tendance et vous connecter avec une communauté culturelle vibrante.
       </p>
       <div className="grid grid-cols-3 gap-4 mt-8">
@@ -423,7 +423,7 @@ const CompleteStep: React.FC<{ data: OnboardingData }> = ({ data }) => (
     <div className="space-y-4">
       <h2 className="text-xl font-semibold text-white">Configuration terminée ! 🎊</h2>
       <p className="text-gray-300">
-        Votre profil CulturaPulse est maintenant configuré avec vos préférences. 
+        Votre profil Worldwide Cultural Heritage est maintenant configuré avec vos préférences. 
         L'IA va commencer à apprendre vos goûts pour vous proposer du contenu personnalisé.
       </p>
       <div className="bg-gray-700/50 rounded-lg p-4 text-left">

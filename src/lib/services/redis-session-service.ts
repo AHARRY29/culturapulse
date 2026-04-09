@@ -1,5 +1,5 @@
 /**
- * Service Redis pour la gestion des sessions CulturaPulse
+ * Service Redis pour la gestion des sessions Worldwide Cultural Heritage
  * Intégration avec NextAuth pour sessions distribuées
  */
 
@@ -44,7 +44,6 @@ class RedisSessionService {
       
       if (redisUrl) {
         this.redis = new Redis(redisUrl, {
-          retryDelayOnFailover: 100,
           enableReadyCheck: false,
           maxRetriesPerRequest: 3,
           lazyConnect: true

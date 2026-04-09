@@ -1,5 +1,5 @@
 /**
- * Service WebSocket pour notifications temps réel CulturaPulse
+ * Service WebSocket pour notifications temps réel Worldwide Cultural Heritage
  * Gère les connexions et diffuse les événements en temps réel
  */
 

@@ -1,5 +1,5 @@
 /**
- * Tests E2E pour l'authentification CulturaPulse
+ * Tests E2E pour l'authentification Worldwide Cultural Heritage
  */
 
 describe('Authentification', () => {
@@ -9,7 +9,7 @@ describe('Authentification', () => {
   });
 
   it('devrait afficher la page de connexion', () => {
-    cy.visit('/auth/signin');
+    cy.visit('/auth/login');
     cy.get('[data-cy="email-input"]').should('be.visible');
     cy.get('[data-cy="password-input"]').should('be.visible');
     cy.get('[data-cy="login-button"]').should('be.visible');
@@ -17,25 +17,25 @@ describe('Authentification', () => {
   });
 
   it('devrait se connecter avec des identifiants valides', () => {
-    cy.visit('/auth/signin');
+    cy.visit('/auth/login');
     
-    cy.get('[data-cy="email-input"]').type('demo1@culturapulse.com');
+    cy.get('[data-cy="email-input"]').type('demo1@worldwide-cultural-heritage.com');
     cy.get('[data-cy="password-input"]').type('demo123');
     cy.get('[data-cy="login-button"]').click();
     
-    cy.url().should('not.include', '/auth/signin');
+    cy.url().should('not.include', '/auth/login');
     cy.get('[data-cy="user-menu"]').should('be.visible');
   });
 
   it('devrait afficher une erreur avec des identifiants invalides', () => {
-    cy.visit('/auth/signin');
+    cy.visit('/auth/login');
     
     cy.get('[data-cy="email-input"]').type('invalid@example.com');
     cy.get('[data-cy="password-input"]').type('wrongpassword');
     cy.get('[data-cy="login-button"]').click();
     
     cy.get('[data-cy="error-message"]').should('be.visible');
-    cy.url().should('include', '/auth/signin');
+    cy.url().should('include', '/auth/login');
   });
 
   it('devrait se déconnecter correctement', () => {

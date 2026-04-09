@@ -1,5 +1,105 @@
-node_modules
-# Keep environment variables out of version control
-.env
+# ===========================
+# NEXT.JS
+# ===========================
+.next/
+out/
+dist/
+build/
 
-/src/generated/prisma
+# ===========================
+# ENVIRONMENT VARIABLES
+# ===========================
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.production
+
+# ===========================
+# DEPENDENCIES
+# ===========================
+node_modules/
+.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# ===========================
+# TESTING
+# ===========================
+coverage/
+.nyc_output/
+cypress/screenshots/
+cypress/videos/
+cypress/downloads/
+test-report.json
+direct-test-results.json
+smoke-results.json
+smoke-summary.html
+
+# ===========================
+# BUILD ARTIFACTS
+# ===========================
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+.eslintcache
+.turbo/
+
+# ===========================
+# OS
+# ===========================
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+desktop.ini
+
+# ===========================
+# EDITORS
+# ===========================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.orig
+*.rej
+
+# ===========================
+# LOGS
+# ===========================
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+server.log
+
+# ===========================
+# DATABASE
+# ===========================
+prisma/dev.db
+prisma/dev.db-journal
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# ===========================
+# UPLOADS
+# ===========================
+public/uploads/
+uploads/
+
+# ===========================
+# PRISMA GENERATED
+# ===========================
+src/generated/
+src/generated/prisma
+
+# ===========================
+# MISC ARTIFACTS
+# ===========================
+performance-security-report.json
+.cache/

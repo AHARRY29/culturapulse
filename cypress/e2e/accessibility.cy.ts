@@ -1,5 +1,5 @@
 /**
- * Tests E2E d'accessibilité CulturaPulse
+ * Tests E2E d'accessibilité Worldwide Cultural Heritage
  */
 
 describe('Accessibilité WCAG 2.1', () => {

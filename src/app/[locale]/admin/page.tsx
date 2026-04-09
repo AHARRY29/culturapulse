@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { Metadata } from 'next';
 import { getServerSession } from 'next-auth';
 import { redirect } from 'next/navigation';
@@ -15,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('admin');
   
   return {
-    title: `${t('title')} - CulturaPulse`,
+    title: `${t('title')} - Worldwide Cultural Heritage`,
     description: t('description'),
     robots: { index: false, follow: false } // Empêcher l'indexation des pages admin
   };
@@ -235,7 +237,7 @@ export default async function AdminPage() {
         {/* Footer admin */}
         <div className="mt-8 text-center text-sm text-gray-500">
           <p>
-            Interface d'administration CulturaPulse v2.0.0
+            Interface d'administration Worldwide Cultural Heritage v2.0.0
           </p>
           <p className="mt-1">
             Connecté en tant que {session.user.name} ({session.user.email})

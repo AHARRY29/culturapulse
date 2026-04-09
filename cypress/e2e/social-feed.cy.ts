@@ -1,5 +1,5 @@
 /**
- * Tests E2E pour le feed social CulturaPulse
+ * Tests E2E pour le feed social Worldwide Cultural Heritage
  */
 
 describe('Feed Social', () => {

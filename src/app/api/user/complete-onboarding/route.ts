@@ -23,23 +23,26 @@ export async function POST(req: NextRequest) {
       data: {
         name: username || session.user.name,
         onboardingCompleted: true,
+        interests: JSON.stringify(interests || []),
+        musicGenres: JSON.stringify(musicGenres || []),
+        fashionStyles: JSON.stringify(fashionStyles || []),
         preferences: {
           upsert: {
             create: {
-              interests: interests || [],
-              musicGenres: musicGenres || [],
-              fashionStyles: fashionStyles || [],
-              notifications: preferences?.notifications ?? true,
-              privacy: preferences?.privacy || 'public',
-              aiRecommendations: preferences?.aiRecommendations ?? true,
+              musicGenres: JSON.stringify(musicGenres || []),
+              artists: JSON.stringify([]),
+              clothingStyles: JSON.stringify(fashionStyles || []),
+              favoriteColors: JSON.stringify([]),
+              budget: preferences?.budget || null,
+              season: preferences?.season || null,
             },
             update: {
-              interests: interests || [],
-              musicGenres: musicGenres || [],
-              fashionStyles: fashionStyles || [],
-              notifications: preferences?.notifications ?? true,
-              privacy: preferences?.privacy || 'public',
-              aiRecommendations: preferences?.aiRecommendations ?? true,
+              musicGenres: JSON.stringify(musicGenres || []),
+              artists: JSON.stringify([]),
+              clothingStyles: JSON.stringify(fashionStyles || []),
+              favoriteColors: JSON.stringify([]),
+              budget: preferences?.budget || null,
+              season: preferences?.season || null,
             }
           }
         }

@@ -93,6 +93,9 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ deleted });
 
       case 'invalidate-user':
+        if (!session?.user?.id) {
+          return NextResponse.json({ error: 'Non authentifié' }, { status: 401 });
+        }
         await redisCacheService.invalidateUserCache(session.user.id);
         return NextResponse.json({ success: true });
 

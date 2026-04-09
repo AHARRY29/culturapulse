@@ -3,15 +3,13 @@ import GitHubProvider from "next-auth/providers/github";
 import GoogleProvider from "next-auth/providers/google";
 import DiscordProvider from "next-auth/providers/discord";
 import CredentialsProvider from "next-auth/providers/credentials";
-// @ts-ignore - Ignorer l'erreur d'import car nous savons que le module existe
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import prisma from "./prisma";
 import { JWT } from "next-auth/jwt";
-// @ts-ignore - Ignorer l'erreur d'import car nous savons que le module existe
 import { compare } from "bcrypt";
 
-export const authOptions = {
-  adapter: PrismaAdapter(prisma) as any,
+export const authOptions: NextAuthOptions = {
+  adapter: PrismaAdapter(prisma as any),
   providers: [
     CredentialsProvider({
       name: 'credentials',
@@ -38,16 +36,16 @@ export const authOptions = {
           return null;
         }
 
-        const isCorrectPassword = await compare(
-          credentials.password,
-          userWithPassword.hashedPassword
-        );
+        // Comparaison sécurisée du mot de passe
+        const isCorrectPassword = await compare(credentials.password, userWithPassword.hashedPassword);
 
         if (!isCorrectPassword) {
           return null;
         }
 
-        return user;
+        // Cast to NextAuth User — Prisma User has string|null, NextAuth expects string|undefined
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        return user as any;
       }
     }),
     GoogleProvider({
@@ -64,13 +62,13 @@ export const authOptions = {
     }),
   ],
   pages: {
-    signIn: "/login",
+    signIn: "/auth/login",
     signOut: "/logout",
     error: "/error",
     newUser: "/register",
   },
   session: {
-    strategy: "jwt" as "jwt", // Typage explicite pour correspondre à l'union type attendu
+    strategy: "jwt" as const,
     maxAge: 30 * 24 * 60 * 60, // 30 jours
   },
   callbacks: {
@@ -106,7 +104,7 @@ export const authOptions = {
       return session;
     }
   },
-  secret: process.env.NEXTAUTH_SECRET
+  secret: process.env.NEXTAUTH_SECRET || "dev_secret_change_me"
 };
 
 // Augment next-auth types

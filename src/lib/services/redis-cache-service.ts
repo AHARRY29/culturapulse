@@ -1,5 +1,5 @@
 /**
- * Service Redis pour le cache intelligent de CulturaPulse
+ * Service Redis pour le cache intelligent de Worldwide Cultural Heritage
  * Gère la mise en cache des données fréquemment utilisées
  */
 
@@ -40,7 +40,6 @@ class RedisCacheService {
       
       if (redisUrl) {
         this.redis = new Redis(redisUrl, {
-          retryDelayOnFailover: 100,
           enableReadyCheck: false,
           maxRetriesPerRequest: 3,
           lazyConnect: true

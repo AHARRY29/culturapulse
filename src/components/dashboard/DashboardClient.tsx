@@ -1,293 +1,373 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { RefreshCw, Calendar, TrendingUp, Music, Palette, Heart, Zap, MessageCircle, Sparkles, Headphones, Shirt } from 'lucide-react';
-import PlaylistCard from '@/components/PlaylistCard';
-import LookCard from '@/components/LookCard';
-import { PlaylistLoader, LookLoader, SparkleLoader } from '@/components/ui/LoadingAnimations';
-import OptimizedSocialFeedClient from '@/components/social/OptimizedSocialFeedClient';
-import AudioFeedback, { useAudioFeedback } from '@/components/ui/AudioFeedback';
-import type { Playlist, Look, ClothingItem } from '@/types';
-import { format } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import {
+  Music, Shirt, Users, Calendar, Sparkles, RefreshCw,
+  Loader2, TrendingUp, Heart, MapPin, User, ArrowRight
+} from 'lucide-react';
 
-// Clé pour le cache local
-const CACHE_KEY = 'urban-pulse-recommendations';
-// Durée de vie du cache : 24h
-const CACHE_TTL = 1000 * 60 * 60 * 24;
+interface DashboardProps {
+  locale: string;
+  userName: string;
+  userImage: string | null;
+  stats: { followers: number; following: number; posts: number };
+  musicGenres: string[];
+  fashionStyles: string[];
+  recentPosts: Array<{
+    id: string;
+    content: string;
+    type: string;
+    likesCount: number;
+    commentsCount: number;
+    createdAt: string;
+    author: { name: string | null; image: string | null };
+  }>;
+  upcomingEvents: Array<{
+    id: string;
+    title: string;
+    date: string;
+    location: string;
+    category: string;
+    price: number;
+  }>;
+}
 
-export default function DashboardClient() {
-  // État pour stocker les données des recommandations
-  const [playlist, setPlaylist] = React.useState<Playlist | null>(null);
-  const [look, setLook] = React.useState<Look | null>(null);
-  const [isLoading, setIsLoading] = React.useState(true);
-  const [error, setError] = React.useState<string | null>(null);
-  const [currentDate] = React.useState(new Date());
-  const { playSound } = useAudioFeedback();
+interface AIRecommendation {
+  tracks?: Array<{ title: string; artist: string; origin?: string; genre?: string }>;
+  playlist?: Array<{ title: string; artist: string; origin?: string; genre?: string }>;
+  outfit?: Array<{ piece: string; description?: string; color?: string; origin?: string }>;
+  items?: Array<{ piece: string; description?: string; color?: string; origin?: string }>;
+}
 
-  // Effet pour charger les données au chargement du composant
-  React.useEffect(() => {
-    fetchRecommendations();
+export default function DashboardClient({
+  locale, userName, userImage, stats, musicGenres, fashionStyles, recentPosts, upcomingEvents
+}: DashboardProps) {
+  const [aiMusic, setAiMusic] = useState<AIRecommendation | null>(null);
+  const [aiFashion, setAiFashion] = useState<AIRecommendation | null>(null);
+  const [loadingMusic, setLoadingMusic] = useState(false);
+  const [loadingFashion, setLoadingFashion] = useState(false);
+  const [activeRec, setActiveRec] = useState<'music' | 'fashion'>('music');
+
+  const fetchMusic = async () => {
+    setLoadingMusic(true);
+    try {
+      const params = new URLSearchParams({ type: 'music', genres: musicGenres.join(','), locale });
+      const res = await fetch(`/api/ai/recommendations?${params}`);
+      const data = await res.json();
+      if (data.success) setAiMusic(data);
+    } catch { /* silent */ }
+    setLoadingMusic(false);
+  };
+
+  const fetchFashion = async () => {
+    setLoadingFashion(true);
+    try {
+      const params = new URLSearchParams({ type: 'fashion', styles: fashionStyles.join(','), locale });
+      const res = await fetch(`/api/ai/recommendations?${params}`);
+      const data = await res.json();
+      if (data.success) setAiFashion(data);
+    } catch { /* silent */ }
+    setLoadingFashion(false);
+  };
+
+  useEffect(() => {
+    fetchMusic();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Fonction pour récupérer les données depuis l'API ou le cache
-  const fetchRecommendations = async () => {
-    setIsLoading(true);
-    setError(null);
+  useEffect(() => {
+    if (activeRec === 'fashion' && !aiFashion) fetchFashion();
+    if (activeRec === 'music' && !aiMusic) fetchMusic();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeRec]);
 
-    try {
-      // Vérifier d'abord si nous avons des données en cache
-      const cachedData = localStorage.getItem(CACHE_KEY);
-      if (cachedData) {
-        const parsedCache = JSON.parse(cachedData);
-        // Vérifier si le cache est encore valide
-        if (Date.now() - parsedCache.timestamp < CACHE_TTL) {
-          setPlaylist(parsedCache.playlist);
-          setLook(parsedCache.look);
-          setIsLoading(false);
-          return;
-        }
-      }
+  const greetingHour = new Date().getHours();
+  const greeting = greetingHour < 12 ? 'Bonjour' : greetingHour < 18 ? 'Bon après-midi' : 'Bonsoir';
 
-      // Si pas de cache ou expiré, récupérer depuis l'API
-      const [playlistResponse, lookResponse] = await Promise.all([
-        fetch('/api/recommendations/playlist'),
-        fetch('/api/recommendations/look')
-      ]);
+  const tracks = aiMusic?.tracks || aiMusic?.playlist || [];
+  const outfitItems = aiFashion?.outfit || aiFashion?.items || [];
 
-      // Vérifier les erreurs HTTP
-      if (!playlistResponse.ok) {
-        throw new Error(`Erreur récupération playlist: ${playlistResponse.status}`);
-      }
-      if (!lookResponse.ok) {
-        throw new Error(`Erreur récupération look: ${lookResponse.status}`);
-      }
-
-      // Extraire les données JSON
-      const playlistData = await playlistResponse.json();
-      const lookData = await lookResponse.json();
-
-      // Vérifier les erreurs de réponse de l'API
-      if (!playlistData.success) {
-        throw new Error(playlistData.message || 'Erreur de recommandation playlist');
-      }
-      if (!lookData.success) {
-        throw new Error(lookData.message || 'Erreur de recommandation look');
-      }
-
-      // Mettre à jour l'état avec les données récupérées
-      const newPlaylist = playlistData.data;
-      const newLook = lookData.data;
-
-      setPlaylist(newPlaylist);
-      setLook(newLook);
-
-      // Mettre en cache
-      localStorage.setItem(CACHE_KEY, JSON.stringify({
-        playlist: newPlaylist,
-        look: newLook,
-        timestamp: Date.now()
-      }));
-
-    } catch (err: any) {
-      console.error('Erreur de chargement des recommandations:', err);
-      setError(err.message || 'Une erreur est survenue lors du chargement des recommandations');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // Fonction pour régénérer les recommandations et mettre à jour le cache
-  const regenerateRecommendations = async () => {
-    playSound('refresh');
-    setIsLoading(true);
-    setError(null);
-    
-    try {
-      // Appel avec le paramètre refresh pour forcer la mise à jour du cache
-      const [playlistResponse, lookResponse] = await Promise.all([
-        fetch('/api/recommendations/playlist', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ refresh: true })
-        }),
-        fetch('/api/recommendations/look', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ refresh: true })
-        })
-      ]);
-      
-      if (!playlistResponse.ok || !lookResponse.ok) {
-        throw new Error('Erreur lors de la régénération des recommandations');
-      }
-
-      const playlistData = await playlistResponse.json();
-      const lookData = await lookResponse.json();
-      
-      const newPlaylist = playlistData.data;
-      const newLook = lookData.data;
-
-      setPlaylist(newPlaylist);
-      setLook(newLook);
-
-      // Mettre à jour le cache avec les nouvelles données régénérées
-      localStorage.setItem(CACHE_KEY, JSON.stringify({
-        playlist: newPlaylist,
-        look: newLook,
-        timestamp: Date.now()
-      }));
-
-    } catch (err: any) {
-      console.error('Erreur lors de la régénération des recommandations:', err);
-      setError(err.message || 'Une erreur est survenue lors de la régénération des recommandations');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // Fonction pour naviguer vers la page des préférences
-  const goToPreferences = () => {
-    window.location.href = '/preferences';
-  };
-
-  // Fonction pour afficher la date actuelle formatée
-  const formatCurrentDate = () => {
-    const options = { weekday: 'long', day: 'numeric', month: 'long' } as const;
-    return currentDate.toLocaleDateString('fr-FR', options);
-  };
-
-  // Rendu du composant
   return (
-    <div className="bg-charbon min-h-screen pb-12">
-      <header className="bg-gradient-to-r from-purple-900 to-indigo-800 py-6 px-6 shadow-lg">
-        <div className="container mx-auto">
-          <div className="flex flex-col md:flex-row items-center justify-between">
-            <h1 className="text-2xl md:text-3xl font-bold text-white">Votre Pulse du Jour</h1>
-            <div className="flex items-center mt-4 md:mt-0">
-              <Link href="/(authenticated)/social">
-                <button 
-                  className="bg-purple-700 hover:bg-purple-600 text-white text-sm font-medium py-2 px-4 rounded-md flex items-center mr-4 transition-colors">
-                  <MessageCircle className="w-4 h-4 mr-2" />
-                  Social
+    <div className="min-h-screen bg-charbon pt-20 pb-16">
+      <div className="max-w-6xl mx-auto px-6">
+
+        {/* Welcome Banner */}
+        <div className="bg-gradient-to-r from-purple-900/40 via-neon/10 to-teal-900/30 rounded-2xl border border-neon/10 p-6 mb-8">
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div className="flex items-center gap-4">
+              {userImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={userImage} alt="" className="w-14 h-14 rounded-2xl border-2 border-neon/30 object-cover" />
+              ) : (
+                <div className="w-14 h-14 rounded-2xl border-2 border-neon/30 bg-neon/10 flex items-center justify-center">
+                  <User className="w-7 h-7 text-neon/60" />
+                </div>
+              )}
+              <div>
+                <p className="text-pur/60 text-sm">{greeting} !</p>
+                <h1 className="text-2xl font-bold text-white">{userName}</h1>
+              </div>
+            </div>
+            <div className="flex gap-6 text-center">
+              <div>
+                <div className="text-xl font-bold text-white">{stats.followers}</div>
+                <div className="text-xs text-pur/50">Abonnés</div>
+              </div>
+              <div>
+                <div className="text-xl font-bold text-white">{stats.following}</div>
+                <div className="text-xs text-pur/50">Abonnements</div>
+              </div>
+              <div>
+                <div className="text-xl font-bold text-white">{stats.posts}</div>
+                <div className="text-xs text-pur/50">Publications</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+          {/* AI Recommendations */}
+          <div className="lg:col-span-2 space-y-4">
+            <div className="bg-secondaire rounded-2xl border border-white/5 overflow-hidden">
+              {/* Tabs */}
+              <div className="flex border-b border-white/5">
+                <button
+                  onClick={() => setActiveRec('music')}
+                  className={`flex-1 flex items-center justify-center gap-2 py-4 text-sm font-medium transition-colors ${
+                    activeRec === 'music' ? 'text-neon border-b-2 border-neon bg-neon/5' : 'text-pur/50 hover:text-white'
+                  }`}
+                >
+                  <Music className="w-4 h-4" />
+                  Playlist IA
                 </button>
-              </Link>
-              <button 
-                onClick={goToPreferences}
-                className="bg-indigo-700 hover:bg-indigo-600 text-white text-sm font-medium py-2 px-4 rounded-md flex items-center mr-4 transition-colors">
-                <Sparkles className="w-4 h-4 mr-2" />
-                Préférences
-              </button>
-              <div className="flex items-center text-white">
-                <Calendar className="text-white mr-2" />
-                <span>{formatCurrentDate()}</span>
+                <button
+                  onClick={() => setActiveRec('fashion')}
+                  className={`flex-1 flex items-center justify-center gap-2 py-4 text-sm font-medium transition-colors ${
+                    activeRec === 'fashion' ? 'text-purple-400 border-b-2 border-purple-400 bg-purple-500/5' : 'text-pur/50 hover:text-white'
+                  }`}
+                >
+                  <Shirt className="w-4 h-4" />
+                  Look IA
+                </button>
               </div>
-            </div>
-          </div>
-        </div>
-      </header>
 
-      <div className="container mx-auto px-6 mt-10">
-        {/* Affichage des erreurs */}
-        {error && (
-          <div className="bg-red-500/80 text-white p-4 rounded-md mb-6 shadow-lg flex flex-col">
-            <p className="font-semibold">{error}</p>
-            <button 
-              onClick={fetchRecommendations} 
-              className="self-end bg-white/20 hover:bg-white/30 text-white text-xs font-medium py-1 px-3 rounded mt-2 transition-colors">
-              Réessayer
-            </button>
-          </div>
-        )}
-        
-        {/* Intégration du feed social virtualisé */}
-        <div className="bg-charbon-clair/10 backdrop-blur-sm border border-violet-500/20 rounded-xl p-6">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center space-x-3">
-              <Heart className="w-6 h-6 text-pink-400" />
-              <h2 className="text-2xl font-semibold bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">
-                Feed Social Optimisé
-              </h2>
-              <div className="bg-green-500/20 text-green-400 px-2 py-1 rounded-full text-xs flex items-center space-x-1">
-                <Zap className="w-3 h-3" />
-                <span>Virtualisé</span>
-              </div>
-              <h2 className="text-2xl font-bold text-white flex-grow">Feed Social CulturaPulse</h2>
-              <Link href="/social" className="text-purple-400 hover:text-purple-300 text-sm transition-colors">
-                Voir tout →
-              </Link>
-            </div>
-            <div className="max-h-96 overflow-y-auto">
-              <OptimizedSocialFeedClient />
-            </div>
-          </div>
-        </div>
+              <div className="p-5">
+                <div className="flex items-center justify-between mb-4">
+                  <p className="text-xs text-pur/40">
+                    {activeRec === 'music'
+                      ? `Basé sur : ${musicGenres.slice(0, 3).join(', ')}`
+                      : `Basé sur : ${fashionStyles.slice(0, 3).join(', ')}`}
+                  </p>
+                  <button
+                    onClick={activeRec === 'music' ? fetchMusic : fetchFashion}
+                    className="flex items-center gap-1.5 text-xs text-pur/40 hover:text-neon transition-colors"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    Rafraîchir
+                  </button>
+                </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Playlist du jour */}
-          <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 p-6 rounded-2xl shadow-2xl border border-gray-800 hover:shadow-purple-500/10 hover:border-purple-900/30 transition-all duration-300 relative group overflow-hidden">
-            {/* Effet de brillance en survol */}
-            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none">
-              <div className="absolute -inset-1/2 rotate-45 translate-x-0 w-20 h-32 bg-gradient-to-r from-transparent via-purple-500/10 to-transparent transform -translate-y-8 animate-[shine_1.5s_ease_infinite] group-hover:animate-[shine_1s_ease_infinite]"></div>
-            </div>
-            
-            <div className="flex items-center mb-6 relative">
-              <div className="mr-3 bg-purple-500/10 p-2 rounded-lg">
-                <Headphones className="w-5 h-5 text-purple-400" />
+                {/* Music */}
+                {activeRec === 'music' && (
+                  <>
+                    {loadingMusic ? (
+                      <div className="flex items-center justify-center py-12 gap-3 text-pur/40">
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <span className="text-sm">Génération de votre playlist...</span>
+                      </div>
+                    ) : tracks.length > 0 ? (
+                      <div className="space-y-2">
+                        {tracks.map((t, i) => (
+                          <div key={i} className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/5 transition-colors group">
+                            <div className="w-7 h-7 rounded-lg bg-neon/10 flex items-center justify-center text-neon text-xs font-bold shrink-0">
+                              {i + 1}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-white text-sm font-medium truncate">{t.title}</p>
+                              <p className="text-pur/50 text-xs truncate">{t.artist}</p>
+                            </div>
+                            {t.origin && (
+                              <span className="text-xs text-pur/30 shrink-0">{t.origin}</span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="text-center py-10">
+                        <Sparkles className="w-8 h-8 text-pur/20 mx-auto mb-3" />
+                        <p className="text-pur/40 text-sm mb-3">Cliquez pour générer votre playlist</p>
+                        <button
+                          onClick={fetchMusic}
+                          className="text-sm text-neon hover:text-teal-300 transition-colors"
+                        >
+                          Générer →
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {/* Fashion */}
+                {activeRec === 'fashion' && (
+                  <>
+                    {loadingFashion ? (
+                      <div className="flex items-center justify-center py-12 gap-3 text-pur/40">
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <span className="text-sm">Génération de votre look...</span>
+                      </div>
+                    ) : outfitItems.length > 0 ? (
+                      <div className="space-y-2">
+                        {outfitItems.map((item, i) => (
+                          <div key={i} className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-white/5 transition-colors">
+                            <div className="w-7 h-7 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-400 text-xs font-bold shrink-0">
+                              {i + 1}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-white text-sm font-medium">{item.piece}</p>
+                              {item.description && (
+                                <p className="text-pur/50 text-xs mt-0.5 line-clamp-2">{item.description}</p>
+                              )}
+                            </div>
+                            {item.color && (
+                              <span className="text-xs text-pur/30 shrink-0">{item.color}</span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="text-center py-10">
+                        <Shirt className="w-8 h-8 text-pur/20 mx-auto mb-3" />
+                        <p className="text-pur/40 text-sm mb-3">Cliquez pour générer votre look</p>
+                        <button
+                          onClick={fetchFashion}
+                          className="text-sm text-neon hover:text-teal-300 transition-colors"
+                        >
+                          Générer →
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
+
+                <div className="mt-4 pt-4 border-t border-white/5 text-center">
+                  <Link
+                    href={`/${locale}/ai`}
+                    className="text-xs text-neon hover:text-teal-300 transition-colors inline-flex items-center gap-1.5"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    Générateur IA complet
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
               </div>
-              <h2 className="text-2xl font-bold text-white flex-grow">Playlist du Jour</h2>
-              {playlist && (
-                <span className="text-xs text-gray-400 flex items-center">
-                  <Calendar className="w-3 h-3 mr-1" />
-                  {format(new Date(playlist.generatedDate), 'd MMM', { locale: fr })}
-                </span>
+            </div>
+
+            {/* Recent social posts */}
+            <div className="bg-secondaire rounded-2xl border border-white/5 p-5">
+              <div className="flex items-center justify-between mb-5">
+                <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-neon" />
+                  Fil Social Récent
+                </h2>
+                <Link href={`/${locale}/social`} className="text-xs text-neon hover:text-teal-300 transition-colors">
+                  Voir tout →
+                </Link>
+              </div>
+
+              {recentPosts.length > 0 ? (
+                <div className="space-y-4">
+                  {recentPosts.map(post => (
+                    <div key={post.id} className="flex gap-3 pb-4 last:pb-0 border-b border-white/5 last:border-0">
+                      {post.author.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={post.author.image} alt="" className="w-8 h-8 rounded-full object-cover shrink-0" />
+                      ) : (
+                        <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center shrink-0">
+                          <User className="w-4 h-4 text-pur/40" />
+                        </div>
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="text-xs font-medium text-white">{post.author.name}</span>
+                          <span className={`text-xs px-1.5 py-0.5 rounded-full ${
+                            post.type === 'Playlist' ? 'bg-neon/10 text-neon' :
+                            post.type === 'Look' ? 'bg-purple-500/10 text-purple-300' :
+                            'bg-white/5 text-pur/50'
+                          }`}>
+                            {post.type}
+                          </span>
+                        </div>
+                        <p className="text-pur/70 text-xs line-clamp-2">{post.content}</p>
+                        <div className="flex gap-3 mt-1.5 text-xs text-pur/30">
+                          <span className="flex items-center gap-1"><Heart className="w-3 h-3" />{post.likesCount}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-pur/40 text-sm text-center py-6">Aucun post récent</p>
               )}
             </div>
-            
-            {isLoading ? (
-              <PlaylistLoader />
-            ) : (
-              <PlaylistCard playlist={playlist} />
-            )}
           </div>
-          
-          {/* Look du jour */}
-          <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 p-6 rounded-2xl shadow-2xl border border-gray-800 hover:shadow-teal-500/10 hover:border-teal-900/30 transition-all duration-300 relative group overflow-hidden">
-            {/* Effet de brillance en survol */}
-            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none">
-              <div className="absolute -inset-1/2 rotate-45 translate-x-0 w-20 h-32 bg-gradient-to-r from-transparent via-teal-500/10 to-transparent transform -translate-y-8 animate-[shine_2s_ease_infinite] group-hover:animate-[shine_1.2s_ease_infinite]"></div>
-            </div>
-            
-            <div className="flex items-center mb-6 relative">
-              <div className="mr-3 bg-teal-500/10 p-2 rounded-lg">
-                <Shirt className="w-5 h-5 text-teal-400" />
+
+          {/* Right sidebar */}
+          <div className="space-y-4">
+            {/* Quick Links */}
+            <div className="bg-secondaire rounded-2xl border border-white/5 p-5">
+              <h2 className="text-sm font-semibold text-white mb-4">Accès rapide</h2>
+              <div className="space-y-2">
+                {[
+                  { href: `/${locale}/discover`, icon: Sparkles, label: 'Découvrir', color: 'text-neon' },
+                  { href: `/${locale}/music`, icon: Music, label: 'Musique', color: 'text-blue-400' },
+                  { href: `/${locale}/fashion`, icon: Shirt, label: 'Mode', color: 'text-purple-400' },
+                  { href: `/${locale}/social`, icon: Users, label: 'Social', color: 'text-pink-400' },
+                  { href: `/${locale}/events`, icon: Calendar, label: 'Événements', color: 'text-orange-400' },
+                  { href: `/${locale}/profile`, icon: User, label: 'Mon profil', color: 'text-teal-400' },
+                ].map(({ href, icon: Icon, label, color }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/5 transition-colors group"
+                  >
+                    <Icon className={`w-4 h-4 ${color}`} />
+                    <span className="text-sm text-pur/70 group-hover:text-white transition-colors">{label}</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-pur/20 group-hover:text-pur/50 ml-auto transition-colors" />
+                  </Link>
+                ))}
               </div>
-              <h2 className="text-2xl font-bold text-white flex-grow">Look du Jour</h2>
-              {look && (
-                <span className="text-xs text-gray-400 flex items-center">
-                  <Calendar className="w-3 h-3 mr-1" />
-                  {format(new Date(look.generatedDate), 'd MMM', { locale: fr })}
-                </span>
-              )}
             </div>
-            
-            {isLoading ? (
-              <LookLoader />
-            ) : (
-              <LookCard look={look} />
-            )}
-            
-            {/* Mini article */}
-            {!isLoading && look && (
-              <div className="mt-6 bg-gray-800/50 rounded-xl p-4">
-                <h3 className="font-bold text-white mb-2">L'analyse de style</h3>
-                <p className="text-sm text-gray-300">
-                  Ce look {look.style?.toLowerCase()} s'inscrit dans les tendances actuelles. 
-                  Parfait pour une occasion {look.occasion?.toLowerCase()}, c'est un ensemble qui 
-                  allie style et confort. La sélection est idéale pour la saison {look.season?.toLowerCase()} 
-                  et s'accorde à merveille avec votre style personnel.
-                </p>
+
+            {/* Upcoming Events */}
+            {upcomingEvents.length > 0 && (
+              <div className="bg-secondaire rounded-2xl border border-white/5 p-5">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+                    <Calendar className="w-4 h-4 text-orange-400" />
+                    Prochains événements
+                  </h2>
+                  <Link href={`/${locale}/events`} className="text-xs text-neon hover:text-teal-300 transition-colors">
+                    Tous →
+                  </Link>
+                </div>
+                <div className="space-y-3">
+                  {upcomingEvents.map(event => (
+                    <div key={event.id} className="p-3 rounded-xl bg-white/3 hover:bg-white/5 transition-colors">
+                      <p className="text-white text-xs font-medium line-clamp-1">{event.title}</p>
+                      <div className="flex items-center justify-between mt-1.5">
+                        <span className="flex items-center gap-1 text-xs text-pur/40">
+                          <MapPin className="w-3 h-3" />
+                          {event.location.split(',')[0]}
+                        </span>
+                        <span className="text-xs text-pur/40">
+                          {new Date(event.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>

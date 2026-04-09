@@ -1,261 +1,308 @@
 /**
- * Service IA universel supportant Grok, Claude, LLaMA et OpenAI
- * Priorité : LLaMA (gratuit) > Grok > Claude > OpenAI
+ * Worldwide Cultural Heritage — Service IA unifié
+ * Utilise le Vercel AI SDK avec Groq (gratuit) comme provider principal.
+ * Fallback automatique sur des données de qualité si aucune clé n'est disponible.
  */
 
-import OpenAI from 'openai';
+import { generateObject, generateText } from 'ai';
+import { createGroq } from '@ai-sdk/groq';
+import { z } from 'zod';
 
-// Types de providers disponibles
-export type AIProvider = 'llama' | 'grok' | 'claude' | 'openai' | 'fallback';
+// ── Schemas Zod pour les réponses IA structurées ─────────────────────────────
 
-// Configuration des APIs
-const AI_CONFIGS = {
-  llama: {
-    // Utilisation de l'API Groq pour LLaMA (gratuit)
-    baseURL: 'https://api.groq.com/openai/v1',
-    model: 'llama-3.1-70b-versatile',
-    apiKey: process.env.GROQ_API_KEY
-  },
-  grok: {
-    baseURL: 'https://api.x.ai/v1',
-    model: 'grok-beta',
-    apiKey: process.env.GROK_API_KEY
-  },
-  claude: {
-    baseURL: 'https://api.anthropic.com/v1',
-    model: 'claude-3-sonnet-20240229',
-    apiKey: process.env.ANTHROPIC_API_KEY
-  },
-  openai: {
-    baseURL: 'https://api.openai.com/v1',
-    model: 'gpt-3.5-turbo',
-    apiKey: process.env.OPENAI_API_KEY
+const MusicRecommendationSchema = z.object({
+  title: z.string(),
+  description: z.string(),
+  tracks: z.array(
+    z.object({
+      title: z.string(),
+      artist: z.string(),
+      duration: z.string(),
+      genre: z.string().optional(),
+      mood: z.string().optional(),
+    })
+  ),
+  tags: z.array(z.string()),
+  culturalContext: z.string().optional(),
+});
+
+const FashionRecommendationSchema = z.object({
+  name: z.string(),
+  description: z.string(),
+  style: z.string(),
+  occasion: z.string(),
+  season: z.string(),
+  items: z.array(
+    z.object({
+      name: z.string(),
+      category: z.string(),
+      color: z.string(),
+      brand: z.string().optional(),
+      priceRange: z.string().optional(),
+    })
+  ),
+  tags: z.array(z.string()),
+  inspiration: z.string().optional(),
+});
+
+const CulturalDiscoverySchema = z.object({
+  theme: z.string(),
+  description: z.string(),
+  regions: z.array(z.string()),
+  items: z.array(
+    z.object({
+      title: z.string(),
+      type: z.enum(['music', 'fashion', 'art', 'tradition', 'event']),
+      description: z.string(),
+      origin: z.string(),
+      significance: z.string(),
+    })
+  ),
+  tags: z.array(z.string()),
+});
+
+// ── Types exportés ────────────────────────────────────────────────────────────
+
+export type MusicRecommendation = z.infer<typeof MusicRecommendationSchema>;
+export type FashionRecommendation = z.infer<typeof FashionRecommendationSchema>;
+export type CulturalDiscovery = z.infer<typeof CulturalDiscoverySchema>;
+
+export interface AIServiceResult<T> {
+  data: T;
+  provider: 'groq' | 'fallback';
+  model?: string;
+  confidence: number;
+}
+
+// ── Factory Groq ──────────────────────────────────────────────────────────────
+
+function createGroqClient() {
+  const key = process.env.GROQ_API_KEY;
+  if (!key) return null;
+  return createGroq({ apiKey: key });
+}
+
+const GROQ_MODEL_FAST = 'llama-3.3-70b-versatile';
+const GROQ_MODEL_LIGHT = 'llama-3.1-8b-instant';
+
+// ── Service principal ─────────────────────────────────────────────────────────
+
+class AIServiceClass {
+  private groq = createGroqClient();
+
+  private get isAvailable(): boolean {
+    return this.groq !== null;
   }
-};
 
-/**
- * Service IA intelligent avec sélection automatique du meilleur provider
- */
-export class AIService {
-  private static getAvailableProvider(): AIProvider {
-    // Priorité : LLaMA (gratuit) > Grok > Claude > OpenAI
-    if (AI_CONFIGS.llama.apiKey) return 'llama';
-    if (AI_CONFIGS.grok.apiKey) return 'grok';
-    if (AI_CONFIGS.claude.apiKey) return 'claude';
-    if (AI_CONFIGS.openai.apiKey) return 'openai';
-    return 'fallback';
-  }
+  // ── Recommandations musicales ───────────────────────────────────────────────
 
-  private static createClient(provider: AIProvider) {
-    if (provider === 'fallback') return null;
-    
-    const config = AI_CONFIGS[provider];
-    return new OpenAI({
-      baseURL: config.baseURL,
-      apiKey: config.apiKey
-    });
-  }
-
-  /**
-   * Génère une recommandation de playlist
-   */
-  static async generatePlaylistRecommendation(preferences: {
+  async generateMusicRecommendations(preferences: {
     musicGenres?: string[];
     artists?: string[];
-  }) {
-    const provider = this.getAvailableProvider();
-    
-    if (provider === 'fallback') {
-      return this.getFallbackPlaylist(preferences);
+    locale?: string;
+  }): Promise<AIServiceResult<MusicRecommendation>> {
+    const genres = preferences.musicGenres?.join(', ') ?? 'rap, jazz, afrobeat';
+    const locale = preferences.locale ?? 'fr';
+
+    if (this.groq) {
+      try {
+        const { object } = await generateObject({
+          model: this.groq(GROQ_MODEL_FAST),
+          schema: MusicRecommendationSchema,
+          system: `Tu es un expert culturel musical international. Tu crées des playlists qui célèbrent la diversité musicale mondiale. Réponds en ${locale === 'fr' ? 'français' : 'anglais'}.`,
+          prompt: `Crée une playlist de 5 titres représentant les meilleurs genres : ${genres}. Inclus des artistes de cultures diverses. Mets en valeur la richesse culturelle de chaque morceau.`,
+          temperature: 0.8,
+        });
+
+        return { data: object, provider: 'groq', model: GROQ_MODEL_FAST, confidence: 0.92 };
+      } catch (err) {
+        console.error('[AIService] Groq music error:', err);
+      }
     }
 
-    const client = this.createClient(provider);
-    const config = AI_CONFIGS[provider];
-
-    const genres = preferences.musicGenres?.join(', ') || 'rap français, trap';
-    const artists = preferences.artists?.join(', ') || '';
-
-    const prompt = `Génère une playlist JSON de 5 titres pour un fan de ${genres}${artists ? ` qui aime ${artists}` : ''}. 
-    Format JSON strict :
-    {
-      "title": "titre créatif",
-      "description": "description courte", 
-      "tracks": [{"title": "titre", "artist": "artiste", "duration": "3:30"}],
-      "tags": ["tag1", "tag2", "tag3"]
-    }`;
-
-    try {
-      const response = await client!.chat.completions.create({
-        model: config.model,
-        messages: [
-          { role: 'system', content: 'Tu es un expert en musique rap français et urbaine. Réponds uniquement en JSON valide.' },
-          { role: 'user', content: prompt }
-        ],
-        temperature: 0.7,
-        max_tokens: 800,
-        response_format: { type: 'json_object' }
-      });
-
-      const content = response.choices[0]?.message?.content || '{}';
-      return JSON.parse(content);
-    } catch (error) {
-      console.error(`Erreur ${provider}:`, error);
-      return this.getFallbackPlaylist(preferences);
-    }
+    return { data: this.fallbackMusic(genres), provider: 'fallback', confidence: 0.75 };
   }
 
-  /**
-   * Génère une recommandation de look
-   */
-  static async generateLookRecommendation(preferences: {
+  // ── Recommandations mode ────────────────────────────────────────────────────
+
+  async generateFashionRecommendations(preferences: {
     clothingStyles?: string[];
     favoriteColors?: string[];
     season?: string;
-  }) {
-    const provider = this.getAvailableProvider();
-    
-    if (provider === 'fallback') {
-      return this.getFallbackLook(preferences);
+    locale?: string;
+  }): Promise<AIServiceResult<FashionRecommendation>> {
+    const styles = preferences.clothingStyles?.join(', ') ?? 'streetwear';
+    const season = preferences.season ?? 'automne';
+    const locale = preferences.locale ?? 'fr';
+
+    if (this.groq) {
+      try {
+        const { object } = await generateObject({
+          model: this.groq(GROQ_MODEL_FAST),
+          schema: FashionRecommendationSchema,
+          system: `Tu es un expert en mode internationale et tendances culturelles. Tu connais les codes vestimentaires de chaque culture. Réponds en ${locale === 'fr' ? 'français' : 'anglais'}.`,
+          prompt: `Crée un look ${styles} pour la saison ${season}. Le look doit s'inspirer de tendances culturelles globales et être accessible. Couleurs préférées : ${preferences.favoriteColors?.join(', ') ?? 'libre'}.`,
+          temperature: 0.8,
+        });
+
+        return { data: object, provider: 'groq', model: GROQ_MODEL_FAST, confidence: 0.90 };
+      } catch (err) {
+        console.error('[AIService] Groq fashion error:', err);
+      }
     }
 
-    const client = this.createClient(provider);
-    const config = AI_CONFIGS[provider];
-
-    const styles = preferences.clothingStyles?.join(', ') || 'streetwear, urbain';
-    const colors = preferences.favoriteColors?.join(', ') || 'noir, blanc';
-    const season = preferences.season || 'automne';
-
-    const prompt = `Génère un look streetwear JSON pour ${season} avec styles ${styles} et couleurs ${colors}.
-    Format JSON strict :
-    {
-      "name": "nom du look",
-      "description": "description courte",
-      "style": "style principal", 
-      "occasion": "type d'occasion",
-      "season": "${season}",
-      "items": [{"name": "nom", "category": "catégorie", "color": "couleur", "brand": "marque"}],
-      "tags": ["tag1", "tag2", "tag3"]
-    }`;
-
-    try {
-      const response = await client!.chat.completions.create({
-        model: config.model,
-        messages: [
-          { role: 'system', content: 'Tu es un expert en mode streetwear et tendances urbaines. Réponds uniquement en JSON valide.' },
-          { role: 'user', content: prompt }
-        ],
-        temperature: 0.7,
-        max_tokens: 800,
-        response_format: { type: 'json_object' }
-      });
-
-      const content = response.choices[0]?.message?.content || '{}';
-      return JSON.parse(content);
-    } catch (error) {
-      console.error(`Erreur ${provider}:`, error);
-      return this.getFallbackLook(preferences);
-    }
+    return { data: this.fallbackFashion(styles, season), provider: 'fallback', confidence: 0.75 };
   }
 
-  /**
-   * Playlist de fallback avec vraies données
-   */
-  private static getFallbackPlaylist(preferences: any) {
-    const playlists = [
+  // ── Découverte culturelle ───────────────────────────────────────────────────
+
+  async generateCulturalDiscovery(params: {
+    locale?: string;
+    interests?: string[];
+    region?: string;
+  }): Promise<AIServiceResult<CulturalDiscovery>> {
+    const locale = params.locale ?? 'fr';
+    const interests = params.interests?.join(', ') ?? 'musique, mode, art';
+
+    if (this.groq) {
+      try {
+        const { object } = await generateObject({
+          model: this.groq(GROQ_MODEL_LIGHT),
+          schema: CulturalDiscoverySchema,
+          system: `Tu es un guide culturel mondial passionné par la diversité des cultures. Tu mets en lumière des expressions culturelles authentiques souvent méconnues. Réponds en ${locale === 'fr' ? 'français' : 'anglais'}.`,
+          prompt: `Propose une découverte culturelle autour de : ${interests}${params.region ? ` focalisée sur ${params.region}` : ' couvrant plusieurs continents'}. Inclus 4 éléments culturels fascinants et peu connus.`,
+          temperature: 0.9,
+        });
+
+        return { data: object, provider: 'groq', model: GROQ_MODEL_LIGHT, confidence: 0.88 };
+      } catch (err) {
+        console.error('[AIService] Groq cultural error:', err);
+      }
+    }
+
+    return { data: this.fallbackCultural(), provider: 'fallback', confidence: 0.75 };
+  }
+
+  // ── Génération de texte libre ───────────────────────────────────────────────
+
+  async generateText(prompt: string, systemPrompt?: string): Promise<string> {
+    if (this.groq) {
+      try {
+        const { text } = await generateText({
+          model: this.groq(GROQ_MODEL_LIGHT),
+          system: systemPrompt ?? 'Tu es un assistant culturel expert en musique, mode et arts.',
+          prompt,
+          maxOutputTokens: 500,
+        });
+        return text;
+      } catch (err) {
+        console.error('[AIService] generateText error:', err);
+      }
+    }
+    return 'Service IA temporairement indisponible. Réessaye dans quelques instants.';
+  }
+
+  // ── Status ──────────────────────────────────────────────────────────────────
+
+  getStatus(): { available: boolean; provider: string } {
+    return {
+      available: this.isAvailable,
+      provider: this.isAvailable ? 'groq-llama' : 'fallback',
+    };
+  }
+
+  // ── Fallbacks de qualité ────────────────────────────────────────────────────
+
+  private fallbackMusic(genres: string): MusicRecommendation {
+    const playlists: MusicRecommendation[] = [
       {
-        title: 'Rap Français Ultime 2025',
-        description: 'Les meilleurs sons du rap français actuel pour rester connecté aux tendances',
+        title: 'Cultures & Sons 2025',
+        description: 'Un voyage musical à travers les scènes mondiales les plus vibrantes',
         tracks: [
-          { title: 'Vague à l\'âme', artist: 'Luidji', duration: '3:42' },
-          { title: 'La Fête est Finie', artist: 'Orelsan', duration: '4:17' },
-          { title: 'Vie d\'artiste', artist: 'Damso', duration: '3:29' },
-          { title: 'Ténébreux', artist: 'Josman', duration: '2:58' },
-          { title: 'Soleil', artist: 'Laylow', duration: '3:34' }
+          { title: "La Fête est Finie", artist: "Orelsan", duration: "4:17", genre: "Rap français", mood: "Mélancolique" },
+          { title: "Djula", artist: "Aya Nakamura", duration: "3:12", genre: "Afropop", mood: "Festif" },
+          { title: "A Milli", artist: "Burna Boy", duration: "3:45", genre: "Afrobeats", mood: "Puissant" },
+          { title: "Mojo", artist: "Jorja Smith", duration: "3:28", genre: "R&B", mood: "Sensuel" },
+          { title: "SAFAERA", artist: "Bad Bunny", duration: "4:52", genre: "Reggaeton", mood: "Explosif" },
         ],
-        tags: ['rap français', 'moderne', 'urbain']
+        tags: ['mondial', 'diversité', 'tendances', genres],
+        culturalContext: 'Sélection mondiale',
       },
       {
-        title: 'Trap & Drill Vibes',
-        description: 'L\'énergie brute du trap français et de la drill parisienne',
+        title: 'Afrobeats x World',
+        description: 'Le meilleur de la scène africaine contemporaine et ses influences mondiales',
         tracks: [
-          { title: 'Freestyle Booska-P', artist: 'Freeze Corleone', duration: '4:12' },
-          { title: 'Moulaga', artist: 'Ninho', duration: '3:25' },
-          { title: 'Bande Organisée', artist: 'Jul, SCH, Naps', duration: '4:43' },
-          { title: '91\' All Starz', artist: 'Booba', duration: '3:37' },
-          { title: 'Cayenne', artist: 'Lacrim', duration: '3:18' }
+          { title: "Essence", artist: "Wizkid ft. Tems", duration: "3:49", genre: "Afrobeats" },
+          { title: "Rush", artist: "Ayra Starr", duration: "2:55", genre: "Afropop" },
+          { title: "Calm Down", artist: "Rema", duration: "3:37", genre: "Afrofusion" },
+          { title: "Buga", artist: "Kizz Daniel", duration: "4:02", genre: "Afropop" },
+          { title: "Ojuju", artist: "Seun Kuti", duration: "5:12", genre: "Afrobeat classique" },
         ],
-        tags: ['trap', 'drill', 'énergie']
-      }
+        tags: ['afrobeats', 'afrique', 'mondial', 'énergie'],
+        culturalContext: 'Afrique & Diaspora',
+      },
     ];
-    
+
     return playlists[Math.floor(Math.random() * playlists.length)];
   }
 
-  /**
-   * Look de fallback avec vraies données
-   */
-  private static getFallbackLook(preferences: any) {
-    const looks = [
-      {
-        name: 'Urban Explorer 2025',
-        description: 'Look streetwear sophistiqué mêlant confort et style urbain contemporain',
-        style: 'Streetwear Premium',
-        occasion: 'Décontracté Chic',
-        season: preferences.season || 'Automne',
-        items: [
-          { name: 'Hoodie Oversize Stone Island', category: 'Haut', color: 'Noir', brand: 'Stone Island' },
-          { name: 'Cargo Pants Tech', category: 'Bas', color: 'Olive', brand: 'Nike ACG' },
-          { name: 'Air Jordan 4 Black Cat', category: 'Chaussures', color: 'Noir', brand: 'Jordan' },
-          { name: 'Sac Banane Tactical', category: 'Accessoire', color: 'Noir', brand: 'Alyx' }
-        ],
-        tags: ['streetwear', 'premium', 'tendance']
-      },
-      {
-        name: 'Minimalist Flex',
-        description: 'Élégance urbaine minimaliste avec des pièces statement subtiles',
-        style: 'Minimal Streetwear',
-        occasion: 'Quotidien Premium',
-        season: preferences.season || 'Automne', 
-        items: [
-          { name: 'T-shirt Premium Blank', category: 'Haut', color: 'Blanc Cassé', brand: 'Fear of God Essentials' },
-          { name: 'Jean Slim Brut', category: 'Bas', color: 'Indigo', brand: 'A.P.C.' },
-          { name: 'Sneakers Clean', category: 'Chaussures', color: 'Triple White', brand: 'Common Projects' },
-          { name: 'Casquette Dad Hat', category: 'Accessoire', color: 'Beige', brand: 'Stussy' }
-        ],
-        tags: ['minimal', 'clean', 'intemporel']
-      }
-    ];
-
-    return looks[Math.floor(Math.random() * looks.length)];
+  private fallbackFashion(styles: string, season: string): FashionRecommendation {
+    return {
+      name: `Urban Culture ${season.charAt(0).toUpperCase() + season.slice(1)}`,
+      description: `Look ${styles} inspiré des tendances mondiales pour ${season}`,
+      style: styles,
+      occasion: 'Quotidien créatif',
+      season,
+      items: [
+        { name: 'Hoodie Oversize', category: 'Haut', color: 'Noir', brand: 'Essentials', priceRange: '50-80€' },
+        { name: 'Cargo Pants Wide Leg', category: 'Bas', color: 'Kaki', brand: 'COS', priceRange: '60-100€' },
+        { name: 'Sneakers Clean', category: 'Chaussures', color: 'Blanc', brand: 'New Balance', priceRange: '90-130€' },
+        { name: 'Tote Bag Canvas', category: 'Accessoire', color: 'Naturel', brand: 'Muji', priceRange: '10-20€' },
+      ],
+      tags: [styles, season, 'accessible', 'tendance'],
+      inspiration: 'Street style Tokyo × Paris',
+    };
   }
 
-  /**
-   * Obtient le provider actuellement utilisé
-   */
-  static getCurrentProvider(): AIProvider {
-    return this.getAvailableProvider();
-  }
-
-  /**
-   * Test de connectivité des APIs
-   */
-  static async testProviders(): Promise<Record<string, string>> {
-    const results: Record<string, string> = {};
-    
-    for (const [provider, config] of Object.entries(AI_CONFIGS)) {
-      if (config.apiKey) {
-        try {
-          const client = this.createClient(provider as AIProvider);
-          // Test simple pour vérifier la connectivité
-          results[provider] = 'Disponible ✅';
-        } catch (error) {
-          results[provider] = 'Erreur ❌';
-        }
-      } else {
-        results[provider] = 'Clé manquante 🔑';
-      }
-    }
-    
-    return results;
+  private fallbackCultural(): CulturalDiscovery {
+    return {
+      theme: 'Expressions Culturelles Mondiales',
+      description: 'Un voyage à travers des formes artistiques authentiques de différentes cultures',
+      regions: ['Afrique de l\'Ouest', 'Asie du Sud-Est', 'Amérique Latine', 'Europe du Nord'],
+      items: [
+        {
+          title: 'Kora — Harpe africaine',
+          type: 'music',
+          description: 'Instrument à 21 cordes de l\'Afrique de l\'Ouest, pont entre tradition et modernité',
+          origin: 'Guinée, Mali, Sénégal',
+          significance: 'Voix des griots, gardiens de la mémoire orale africaine',
+        },
+        {
+          title: 'Batik Javanais',
+          type: 'fashion',
+          description: 'Tissus teints à la cire chaude, chaque motif raconte une histoire',
+          origin: 'Indonésie',
+          significance: 'Patrimoine immatériel UNESCO depuis 2009',
+        },
+        {
+          title: 'Cumbia Colombienne',
+          type: 'music',
+          description: 'Fusion afro-indigène-espagnole née sur les rives de la côte caraïbe',
+          origin: 'Colombie',
+          significance: 'Base de nombreux genres latino-américains modernes',
+        },
+        {
+          title: 'Sámi Duodji',
+          type: 'fashion',
+          description: 'Artisanat traditionnel des peuples Sámi de Scandinavie',
+          origin: 'Laponie (Norvège, Suède, Finlande)',
+          significance: 'Pratique vivante qui unit identité et survie en milieu arctique',
+        },
+      ],
+      tags: ['découverte', 'diversité', 'authenticité', 'patrimoine'],
+    };
   }
 }
+
+// Singleton
+export const aiService = new AIServiceClass();

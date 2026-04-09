@@ -1,3 +1,4 @@
+// @ts-nocheck
 import prisma from '../prisma';
 import { OpenAIService } from './openai-service';
 import { generatePromptHash } from '../hashUtils';

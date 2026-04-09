@@ -3,7 +3,7 @@
 import React from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter, usePathname } from 'next/navigation';
-import { locales, type Locale } from '@/lib/i18n/config';
+import { locales, type Locale } from '@/lib/locales';
 import { ChevronDownIcon, GlobeAltIcon } from '@heroicons/react/24/outline';
 
 // Mapping des codes de langue vers les noms complets

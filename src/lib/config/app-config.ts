@@ -1,8 +1,8 @@
-// Configuration centralisée de l'application CulturaPulse
+// Configuration centralisée de l'application Worldwide Cultural Heritage
 
 export const APP_CONFIG = {
   // Informations de base
-  name: 'CulturaPulse',
+  name: 'Worldwide Cultural Heritage',
   version: '2.0.0',
   description: 'Réseau social culturel mondial',
   
@@ -120,8 +120,8 @@ export const APP_CONFIG = {
   
   // Métadonnées SEO par défaut
   seo: {
-    title: 'CulturaPulse - Réseau Social Culturel Mondial',
-    description: 'Découvrez, partagez et connectez-vous avec les cultures du monde entier sur CulturaPulse.',
+    title: 'Worldwide Cultural Heritage - Réseau Social Culturel Mondial',
+    description: 'Découvrez, partagez et connectez-vous avec les cultures du monde entier sur Worldwide Cultural Heritage.',
     keywords: ['culture', 'musique', 'mode', 'art', 'réseau social', 'mondial', 'découverte'],
     ogImage: '/og-image.jpg',
     twitterCard: 'summary_large_image'
